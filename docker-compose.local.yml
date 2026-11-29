@@ -14,9 +14,11 @@ services:
       TRANSITION_SECONDS: 1  # 0 = geen overgang (lichtst voor de Pi)
       BLUR_BACKGROUND: "false"  # vage achtergrond, zwaar voor de Pi
       MAX_SIZE: 1920         # stem af op je scherm
+      COUNTDOWN_EVERY: 5     # na elke 5 foto's een aftelklok (0 = uit)
     volumes:
       - ${LOCAL_PHOTO_DIR:-./fotos}:/photos:ro
       - cache:/cache          # verkleinde/omgezette kopieën (originelen blijven ongemoeid)
+      - ./countdowns.yml:/config/countdowns.yml:ro   # aftelklokken
 
 volumes:
   cache:

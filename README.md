@@ -18,6 +18,7 @@ fotos/            <- deze map koppel je
 
 Foto's die los in de bovenste map staan, en lege hoofdmappen, worden overgeslagen.
 
+- Tussen de foto's verschijnen **aftelklokken** uit `countdowns.yml` (zie hieronder).
 - Klik of tik op het scherm om knoppen voor de vorige en volgende foto en de bestandsnaam (met map) te tonen (ze verdwijnen na 5 seconden). Met een toetsenbord werken de pijltjestoetsen ook.
 - Systeemmappen van NAS'en (`@eaDir`, `.@__thumb`, `#recycle`) worden overgeslagen.
 - Ondersteund: JPG, PNG, WebP, GIF, BMP en **HEIC/HEIF** (iPhone).
@@ -37,8 +38,27 @@ Foto's die los in de bovenste map staan, en lege hoofdmappen, worden overgeslage
 | `PHOTO_DIR` | `/photos` | Fotomap in de container |
 | `TRANSITION_SECONDS` | `1` | Duur van de overgang in seconden, `0` = direct wisselen |
 | `BLUR_BACKGROUND` | `false` | Vage foto als achtergrond (mooi, maar zwaar voor de Pi) |
+| `COUNTDOWN_EVERY` | `5` | Na elke zoveel foto's een aftelklok, `0` = uit |
 | `MAX_SIZE` | `1920` | Langste zijde (pixels) van de verkleinde kopieën, stem af op je scherm |
 | `CACHE_DIR` | `/cache` | Map voor verkleinde/omgezette kopieën |
+
+## Aftelklokken
+
+Zet je aftelklokken in `countdowns.yml`, naast `docker-compose.yml`:
+
+```yaml
+- title: Disneyland
+  date: 2027-04-18
+
+- title: Wintersport
+  date: 2027-02-13
+```
+
+- Na elke `COUNTDOWN_EVERY` foto's (standaard 5) komt er een aftelklok, steeds de volgende uit de lijst.
+- De slide toont de titel en het aantal dagen ("nog 12 dagen"). Op de dag zelf staat er "Vandaag!".
+- Datums in het verleden worden niet meer getoond.
+- Je kunt het bestand aanpassen terwijl het lijstje draait. Bij de volgende ronde (`REFRESH_MINUTES`) wordt het opgepikt.
+- Geen `countdowns.yml`, of een lege lijst, betekent gewoon geen aftelklokken.
 
 ## Installatie op de Raspberry Pi
 
@@ -149,6 +169,7 @@ app/
   services/
     photo_service.py         foto's per hoofdmap zoeken, serie kiezen, veilig pad bepalen
     image_cache.py           verkleinde/omgezette JPEG-kopieën in de cache (HEIC, EXIF)
+    countdown_service.py     aftelklokken uit countdowns.yml
   static/index.html          de slideshow in de browser
 tests/                       pytest-tests voor de services
 ```

@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from config import Settings
-from services import ImageCache, PhotoService
+from services import CountdownService, ImageCache, PhotoService
 from services.photo_service import PhotoNotFound
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -18,6 +18,7 @@ photo_service = PhotoService(
     cache=ImageCache(settings.cache_dir, settings.max_size),
     rescan_minutes=settings.rescan_minutes,
 )
+countdown_service = CountdownService(settings.countdowns_file)
 
 
 @asynccontextmanager
@@ -47,6 +48,8 @@ def photos():
         "refreshMinutes": settings.refresh_minutes,
         "transitionSeconds": settings.transition_seconds,
         "blurBackground": settings.blur_background,
+        "countdowns": countdown_service.upcoming(),
+        "countdownEvery": settings.countdown_every,  # na elke N foto's een aftelklok
     }
 
 

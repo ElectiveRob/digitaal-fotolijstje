@@ -1,0 +1,12 @@
+# Aftelklokken voor het fotolijstje.
+# Per aftelklok een titel en een datum (JJJJ-MM-DD). Datums in het verleden worden niet meer getoond.
+# Wijzigingen worden bij de volgende ronde (REFRESH_MINUTES) vanzelf opgepikt, herstarten is niet nodig.
+
+- title: Disneyland
+  date: 2027-04-18
+
+- title: Wintersport
+  date: 2027-02-13
+
+- title: Verjaardag
+  date: 2027-06-21
