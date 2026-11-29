@@ -99,6 +99,14 @@ def preconvert(rels: list[str]) -> None:
 app = FastAPI(title="Digitaal fotolijstje", docs_url=None, redoc_url=None, lifespan=lifespan)
 
 
+@app.middleware("http")
+async def no_cache_html(request, call_next):
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.endswith(".html"):
+        response.headers["Cache-Control"] = "no-cache"  # altijd de nieuwste versie van de pagina
+    return response
+
+
 @app.get("/api/photos")
 def photos():
     files = all_files()
