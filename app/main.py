@@ -39,8 +39,9 @@ async def no_cache_html(request, call_next):
 
 
 @app.get("/api/photos")
-def photos():
-    folder, chosen = photo_service.pick_series(settings.photo_count)
+def photos(exclude: str | None = None):
+    """Nieuwe serie. `exclude`: huidige hoofdmap, zodat de knop "nieuwe set" echt iets anders geeft."""
+    folder, chosen = photo_service.pick_series(settings.photo_count, exclude=exclude)
     return {
         "folder": folder,  # naam van de gekozen hoofdmap, voor de titelslide
         "photos": chosen,

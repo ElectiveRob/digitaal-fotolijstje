@@ -50,14 +50,18 @@ class PhotoService:
                 print(f"{total} foto's in {len(self._albums)} hoofdmappen gevonden in {self.photo_dir}", flush=True)
             return self._albums
 
-    def pick_series(self, count: int) -> tuple[str | None, list[str]]:
+    def pick_series(self, count: int, exclude: str | None = None) -> tuple[str | None, list[str]]:
         """Kies een willekeurige hoofdmap (elke map even veel kans) en daaruit willekeurig `count`
         foto's, inclusief submappen. Heeft de map er minder, dan komen ze allemaal mee.
+        Met `exclude` wordt die map overgeslagen als er ook andere zijn (knop "nieuwe set").
         De gekozen foto's worden op de achtergrond alvast klaargezet."""
         albums = self.albums()
         if not albums:
             return None, []
-        folder = random.choice(sorted(albums))
+        options = sorted(albums)
+        if exclude in albums and len(options) > 1:
+            options.remove(exclude)
+        folder = random.choice(options)
         files = albums[folder]
         chosen = random.sample(files, min(count, len(files)))
         threading.Thread(target=self.prepare, args=(chosen,), daemon=True).start()

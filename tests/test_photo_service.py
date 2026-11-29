@@ -62,3 +62,15 @@ def test_display_file_is_resized_copy_and_original_untouched(service):
     assert shown.parent == service.cache.cache_dir
     assert max(Image.open(shown).size) == 1920
     assert (original.stat().st_mtime_ns, original.read_bytes()) == before
+
+
+def test_exclude_picks_another_folder(service):
+    assert all(service.pick_series(5, exclude="2019")[0] == "2020" for _ in range(30))
+
+
+def test_exclude_with_only_one_folder_still_returns_it(tmp_path):
+    photos = tmp_path / "photos" / "2019"
+    photos.mkdir(parents=True)
+    Image.new("RGB", (10, 10)).save(photos / "a.jpg")
+    svc = PhotoService(tmp_path / "photos", ImageCache(tmp_path / "cache", 1920))
+    assert svc.pick_series(5, exclude="2019") == ("2019", ["2019/a.jpg"])

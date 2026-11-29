@@ -1,5 +1,7 @@
 # Digitaal fotolijstje
 
+> Een volledig overzicht van alle features staat in [FEATURES.md](FEATURES.md).
+
 Een eenvoudig digitaal fotolijstje voor de Raspberry Pi. Een kleine webapp ([FastAPI](https://fastapi.tiangolo.com/)) in Docker toont foto's van je NAS als slideshow.
 De Pi laat de pagina zien in een browser in kioskmodus (volledig scherm, geen knoppen).
 
@@ -19,7 +21,9 @@ fotos/            <- deze map koppel je
 Foto's die los in de bovenste map staan, en lege hoofdmappen, worden overgeslagen.
 
 - Tussen de foto's verschijnen **aftelklokken** uit `countdowns.yml` (zie hieronder).
-- Klik of tik op het scherm om knoppen voor de vorige en volgende foto, de bestandsnaam (met map) en een voortgangsbalk door de serie te tonen (ze verdwijnen na 5 seconden). Met een toetsenbord werken de pijltjestoetsen ook.
+- Klik of tik op het scherm voor de controls (ze verdwijnen na 5 seconden): vorige/volgende, een **ververs-knop** in het midden
+  voor direct een nieuwe set uit een andere map, de bestandsnaam (met map) en een voortgangsbalk door de serie.
+  Met een toetsenbord: ← en → om te bladeren, N voor een nieuwe set.
 - Systeemmappen van NAS'en (`@eaDir`, `.@__thumb`, `#recycle`) worden overgeslagen.
 - Ondersteund: JPG, PNG, WebP, GIF, BMP en **HEIC/HEIF** (iPhone).
 - Voor een soepele slideshow op de Pi maakt de server van elke foto eenmalig een verkleinde JPEG-kopie

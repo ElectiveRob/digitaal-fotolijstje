@@ -17,7 +17,7 @@
   #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
          color: #aaa; font: 2rem sans-serif; text-align: center; padding: 2rem; }
   .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 110px; height: 110px;
-         border: 0; border-radius: 50%; background: rgba(0,0,0,0.45); color: #fff; font-size: 64px;
+         border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; background: rgba(0,0,0,0.6); color: #fff; font-size: 64px;
          line-height: 1; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10; }
   .nav.visible { opacity: 1; pointer-events: auto; }
   #prev { left: 30px; } #next { right: 30px; }
@@ -40,6 +40,10 @@
   .countdown .cd-days { font-size: min(26vw, 340px); font-weight: 700; line-height: 1; }
   .countdown .cd-days.today { font-size: min(14vw, 200px); }
   .countdown .cd-label { font-size: min(5vw, 64px); font-weight: 300; opacity: 0.9; }
+  #reshuffle { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 110px; height: 110px;
+               border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; background: rgba(0,0,0,0.6); color: #fff; font-size: 56px; line-height: 1;
+               cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10; }
+  #reshuffle.visible { opacity: 1; pointer-events: auto; }
   /* Voortgang in de serie: leeg bij de eerste slide, vol bij de laatste */
   #progress { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255,255,255,0.2);
               z-index: 10; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
@@ -55,6 +59,7 @@
 <div class="slide" id="b"><div class="bg"></div><img class="fg" alt=""><div class="title"></div><div class="countdown"><div class="cd-title"></div><div class="cd-days"></div><div class="cd-label"></div></div></div>
 <button class="nav" id="prev" aria-label="Vorige foto">&#8249;</button>
 <button class="nav" id="next" aria-label="Volgende foto">&#8250;</button>
+<button id="reshuffle" aria-label="Nieuwe set foto's">&#8635;</button>
 <div id="name"></div>
 <div id="progress"><div></div></div>
 <script>
@@ -62,22 +67,31 @@ const slides = [document.getElementById("a"), document.getElementById("b")];
 const msg = document.getElementById("msg");
 const nameBox = document.getElementById("name");
 const progress = document.getElementById("progress");
-const navButtons = [document.getElementById("prev"), document.getElementById("next"), nameBox, progress];
+const reshuffleBtn = document.getElementById("reshuffle");
+const navButtons = [document.getElementById("prev"), document.getElementById("next"), nameBox, progress, reshuffleBtn];
 // De serie: eerst een titelslide met de mapnaam, daarna de foto's, met na elke N foto's een aftelklok.
 // Bij herhaling komt alles terug.
 let cdNext = 0; // welke aftelklok de volgende is (rouleert, ook over series heen)
+let currentFolder = null, refreshTimer = null, loading = false;
 let items = [], pos = -1, cur = 0, slideMs = 15000, timer = null, hideTimer = null, token = 0;
 
 const url = p => "/photo/" + p.split("/").map(encodeURIComponent).join("/");
 
-async function load() {
+// Nieuwe serie ophalen. Met exclude (knop "nieuwe set") wordt zo mogelijk een andere hoofdmap gekozen.
+// Elke keer laden start de uurtimer opnieuw.
+async function load(exclude) {
+  if (loading) return;
+  loading = true;
+  clearTimeout(refreshTimer);
   try {
-    const r = await fetch("/api/photos", { cache: "no-store" });
+    const q = exclude ? "?exclude=" + encodeURIComponent(exclude) : "";
+    const r = await fetch("/api/photos" + q, { cache: "no-store" });
     const d = await r.json();
+    currentFolder = d.folder;
     slideMs = d.slideSeconds * 1000;
     document.documentElement.style.setProperty("--fade", d.transitionSeconds + "s");
     document.body.classList.toggle("blur", !!d.blurBackground);
-    setTimeout(load, d.refreshMinutes * 60000);
+    refreshTimer = setTimeout(() => load(), d.refreshMinutes * 60000);
     if (!d.photos.length) {
       items = []; clearTimeout(timer);
       msg.style.display = "flex"; msg.textContent = "Geen foto's gevonden in de fotomap."; return;
@@ -88,7 +102,9 @@ async function load() {
     go(1);
   } catch (e) {
     msg.style.display = "flex"; msg.textContent = "Server niet bereikbaar, opnieuw proberen…";
-    setTimeout(load, 10000);
+    refreshTimer = setTimeout(() => load(), 10000);
+  } finally {
+    loading = false;
   }
 }
 
@@ -178,7 +194,9 @@ function showControls() {
 document.addEventListener("click", showControls);
 document.getElementById("prev").addEventListener("click", e => { e.stopPropagation(); go(-1); showControls(); });
 document.getElementById("next").addEventListener("click", e => { e.stopPropagation(); go(1); showControls(); });
+reshuffleBtn.addEventListener("click", e => { e.stopPropagation(); load(currentFolder); showControls(); });
 document.addEventListener("keydown", e => {
+  if (e.key === "n" || e.key === "N") load(currentFolder);
   if (e.key === "ArrowLeft") go(-1);
   if (e.key === "ArrowRight") go(1);
 });

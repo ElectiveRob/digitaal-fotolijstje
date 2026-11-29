@@ -1,0 +1,77 @@
+# Features – Digitaal fotolijstje
+
+Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents.
+**Werk dit bestand bij bij elke wijziging aan de functionaliteit.**
+
+## Doel en omgeving
+- Digitaal fotolijstje op een **Raspberry Pi** (3/4/5, **Raspberry Pi OS 64-bit**), in **Docker**.
+- Toont een webpagina in **Chromium kioskmodus** (volledig scherm).
+- Foto's komen van een **NAS** via een Docker-volume (SMB/CIFS of NFS), altijd **alleen-lezen** (`:ro`).
+- Draait alleen in het **thuisnetwerk**: er is bewust geen authenticatie.
+- Taal van UI, code-commentaar en documentatie: **Nederlands**.
+
+## Fotoselectie
+- Foto's worden gegroepeerd per **hoofdmap** (bovenste niveau, bijv. `2019/`), inclusief alle submappen (bijv. `2019/05/`).
+- Elke ronde wordt willekeurig **één hoofdmap** gekozen; elke hoofdmap heeft **even veel kans**.
+- Uit die map komen willekeurig `PHOTO_COUNT` (standaard 20) unieke foto's. Minder beschikbaar: allemaal tonen.
+- **Losse foto's in de rootmap** en **lege hoofdmappen** worden overgeslagen.
+- NAS-systeemmappen worden overgeslagen: namen die beginnen met `.`, `@` of `#` (`@eaDir`, `.@__thumb`, `#recycle`).
+- Elke `REFRESH_MINUTES` (standaard 60) een nieuwe ronde. De bestandslijst wordt elke `RESCAN_MINUTES` (standaard 360) opnieuw gescand.
+- Ondersteunde formaten: JPG, JPEG, PNG, WebP, GIF, BMP, HEIC, HEIF.
+
+## Afbeeldingsverwerking (originelen worden nooit aangepast)
+- Elke foto (behalve GIF, voor animaties) wordt eenmalig omgezet naar een **verkleinde JPEG-kopie** (langste zijde `MAX_SIZE`, standaard 1920) in `CACHE_DIR` (`/cache`, Docker-volume).
+- **HEIC/HEIF** wordt zo omgezet naar JPEG (pillow-heif). **EXIF-oriëntatie** wordt toegepast (foto staat rechtop).
+- Cache-sleutel: pad + mtime + grootte + `MAX_SIZE`; een gewijzigd origineel geeft een nieuwe kopie.
+- De gekozen foto's worden op de achtergrond **alvast omgezet**.
+- Beveiliging: de app weigert te starten als `CACHE_DIR` in de fotomap ligt; paden buiten de fotomap (path traversal) geven 404.
+- Lukt verkleinen niet: het origineel wordt geserveerd (HEIC dan 404).
+
+## Slideshow (UI)
+- Volgorde van een serie: **titelslide** (naam van de hoofdmap, wit op zwart, geen speciale jaartal-logica) → foto's, met na elke `COUNTDOWN_EVERY` foto's een **aftelklok**. De serie herhaalt, inclusief titel en aftellers.
+- Foto's: `object-fit: contain` op zwart. Optioneel vage achtergrond (`BLUR_BACKGROUND`, standaard uit, zwaar voor de Pi).
+- Overgang: crossfade via alleen `opacity` op een GPU-laag, duur `TRANSITION_SECONDS` (standaard 1, `0` = direct). Foto's worden eerst volledig gedecodeerd (`img.decode()`).
+- Elke slide staat `SLIDE_SECONDS` (standaard 15) in beeld.
+- De HTML-pagina wordt met `Cache-Control: no-cache` geserveerd.
+
+## Controls (klik/tik op het scherm)
+- Verschijnen bij klik/tik en verdwijnen na **5 seconden** zonder interactie.
+- **Vorige/volgende**-knoppen links en rechts (bladert door alle slides, ook titel en aftellers; timer start opnieuw).
+- **Nieuwe set**-knop (ververs-icoon ↻) in het midden: laadt direct een nieuwe serie uit een **andere hoofdmap** (als die er is), begint bij de titelslide en zet de uurtimer opnieuw.
+- **Bestandsnaam** onderin het midden, met de map eronder. Bij titel/aftelklok: de titel.
+- **Voortgangsbalk** helemaal onderin: leeg bij de eerste slide, vol bij de laatste; springt per slide, geen animatie of klikfunctie.
+- Toetsenbord: ← vorige, → volgende, N nieuwe set.
+
+## Aftelklokken
+- Ingesteld in `countdowns.yml` (naast `docker-compose.yml`, gekoppeld als `/config/countdowns.yml:ro`, pad via `COUNTDOWNS_FILE`).
+- Per item `title` en `date` (`JJJJ-MM-DD`). Een lijst, of onder de sleutel `countdowns:`.
+- Slide: titel, groot het **aantal dagen** en "nog N dagen" / "nog 1 dag"; op de dag zelf **"Vandaag!"**. Achtergrond: rustig kleurverloop.
+- **Datums in het verleden worden niet getoond** (gefilterd op de server én in de browser, op de lokale datum van de Pi).
+- Na elke `COUNTDOWN_EVERY` foto's (standaard 5, `0` = uit) één afteller; ze rouleren, ook over series heen.
+- Het bestand wordt bij elke ronde opnieuw gelezen (geen herstart nodig). Ontbrekend/leeg/ongeldig bestand = geen aftellers, geen fout. Ongeldige items worden overgeslagen.
+
+## API
+| Route | Wat |
+|---|---|
+| `GET /` | De slideshow (`app/static/index.html`) |
+| `GET /api/photos?exclude=<map>` | Nieuwe serie: `folder`, `photos` (relatieve paden), `countdowns`, `countdownEvery`, `slideSeconds`, `refreshMinutes`, `transitionSeconds`, `blurBackground`. `exclude` = huidige map overslaan als er andere zijn |
+| `GET /photo/<pad>` | De foto (verkleinde kopie uit de cache of origineel) |
+| `GET /health` | `{"ok": true}` voor de Docker-healthcheck |
+
+## Instellingen (omgevingsvariabelen)
+`PHOTO_DIR`, `CACHE_DIR`, `PHOTO_COUNT`, `SLIDE_SECONDS`, `REFRESH_MINUTES`, `RESCAN_MINUTES`, `MAX_SIZE`,
+`TRANSITION_SECONDS`, `BLUR_BACKGROUND`, `COUNTDOWNS_FILE`, `COUNTDOWN_EVERY`, `PORT`. Zie `app/config.py` en de README.
+
+## Code-opbouw
+- `app/main.py`: alleen FastAPI-routes. `app/config.py`: `Settings` uit omgevingsvariabelen.
+- `app/services/photo_service.py`: `PhotoService` (scannen per hoofdmap, serie kiezen, veilig pad, klaarzetten).
+- `app/services/image_cache.py`: `ImageCache` (verkleinen/omzetten, HEIC, EXIF).
+- `app/services/countdown_service.py`: `CountdownService` (YAML lezen, verleden weglaten, sorteren).
+- `app/static/index.html`: de volledige UI (HTML/CSS/JS, geen build-stap).
+- `tests/`: pytest-tests voor de services (`pip install -r requirements-dev.txt && pytest -q tests`).
+
+## Deployment
+- `Dockerfile`: `python:3.12-slim`, draait als niet-root gebruiker, uvicorn op poort 8080, healthcheck.
+- `docker-compose.yml`: Pi met NAS-volume (SMB standaard, NFS als alternatief), gegevens in `.env`.
+- `docker-compose.local.yml`: lokaal testen met een gewone map (`LOCAL_PHOTO_DIR`, standaard `./fotos`).
+- GitHub Actions: tests, daarna multi-arch image (`linux/amd64`, `linux/arm64`) naar `ghcr.io/electiverob/digitaal-fotolijstje`. Geen armv7: pillow-heif heeft daar geen wheels.
