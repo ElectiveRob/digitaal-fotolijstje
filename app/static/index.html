@@ -40,6 +40,11 @@
   .countdown .cd-days { font-size: min(26vw, 340px); font-weight: 700; line-height: 1; }
   .countdown .cd-days.today { font-size: min(14vw, 200px); }
   .countdown .cd-label { font-size: min(5vw, 64px); font-weight: 300; opacity: 0.9; }
+  /* Voortgang in de serie: leeg bij de eerste slide, vol bij de laatste */
+  #progress { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255,255,255,0.2);
+              z-index: 10; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  #progress.visible { opacity: 1; }
+  #progress div { height: 100%; width: 0; background: #fff; }
   #name small { display: block; color: #bbb; font-size: 16px; margin-top: 2px; }
   #name.visible { opacity: 1; }
 </style>
@@ -51,11 +56,13 @@
 <button class="nav" id="prev" aria-label="Vorige foto">&#8249;</button>
 <button class="nav" id="next" aria-label="Volgende foto">&#8250;</button>
 <div id="name"></div>
+<div id="progress"><div></div></div>
 <script>
 const slides = [document.getElementById("a"), document.getElementById("b")];
 const msg = document.getElementById("msg");
 const nameBox = document.getElementById("name");
-const navButtons = [document.getElementById("prev"), document.getElementById("next"), nameBox];
+const progress = document.getElementById("progress");
+const navButtons = [document.getElementById("prev"), document.getElementById("next"), nameBox, progress];
 // De serie: eerst een titelslide met de mapnaam, daarna de foto's, met na elke N foto's een aftelklok.
 // Bij herhaling komt alles terug.
 let cdNext = 0; // welke aftelklok de volgende is (rouleert, ook over series heen)
@@ -110,6 +117,7 @@ function go(step) {
   clearTimeout(timer);
   pos = (pos + step + items.length) % items.length;
   const my = ++token, item = items[pos];
+  progress.firstElementChild.style.width = (items.length > 1 ? pos / (items.length - 1) * 100 : 100) + "%";
   if (item.title !== undefined) { show(item); setName(item.title); return; }
   if (item.countdown) { show(item); setName(item.countdown.title); return; }
   const src = url(item.photo);

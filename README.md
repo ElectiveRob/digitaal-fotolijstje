@@ -19,7 +19,7 @@ fotos/            <- deze map koppel je
 Foto's die los in de bovenste map staan, en lege hoofdmappen, worden overgeslagen.
 
 - Tussen de foto's verschijnen **aftelklokken** uit `countdowns.yml` (zie hieronder).
-- Klik of tik op het scherm om knoppen voor de vorige en volgende foto en de bestandsnaam (met map) te tonen (ze verdwijnen na 5 seconden). Met een toetsenbord werken de pijltjestoetsen ook.
+- Klik of tik op het scherm om knoppen voor de vorige en volgende foto , de bestandsnaam (met map) en een voortgangsbalk door de serie te tonen (ze verdwijnen na 5 seconden). Met een toetsenbord werken de pijltjestoetsen ook.
 - Systeemmappen van NAS'en (`@eaDir`, `.@__thumb`, `#recycle`) worden overgeslagen.
 - Ondersteund: JPG, PNG, WebP, GIF, BMP en **HEIC/HEIF** (iPhone).
 - Voor een soepele slideshow op de Pi maakt de server van elke foto eenmalig een verkleinde JPEG-kopie
