@@ -33,8 +33,8 @@ app = FastAPI(title="Digitaal fotolijstje", docs_url=None, redoc_url=None, lifes
 @app.middleware("http")
 async def no_cache_html(request, call_next):
     response = await call_next(request)
-    if request.url.path == "/" or request.url.path.endswith(".html"):
-        response.headers["Cache-Control"] = "no-cache"  # altijd de nieuwste versie van de pagina
+    if request.url.path == "/" or request.url.path.endswith((".html", ".css", ".js")):
+        response.headers["Cache-Control"] = "no-cache"  # altijd de nieuwste versie van pagina en styling
     return response
 
 

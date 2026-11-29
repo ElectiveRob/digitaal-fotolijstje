@@ -175,7 +175,8 @@ app/
     photo_service.py         foto's per hoofdmap zoeken, serie kiezen, veilig pad bepalen
     image_cache.py           verkleinde/omgezette JPEG-kopieën in de cache (HEIC, EXIF)
     countdown_service.py     aftelklokken uit countdowns.yml
-  static/index.html          de slideshow in de browser
+  static/index.html          de slideshow in de browser (HTML + JavaScript)
+  static/style.css           de styling
 tests/                       pytest-tests voor de services
 ```
 

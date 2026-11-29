@@ -4,54 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fotolijstje</title>
-<style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
-  /* Alleen opacity animeren op een eigen GPU-laag: licht voor de Raspberry Pi */
-  .slide { position: absolute; inset: 0; opacity: 0; will-change: opacity; transform: translateZ(0);
-           transition: opacity var(--fade, 1s) linear; }
-  .slide.show { opacity: 1; }
-  .bg { display: none; position: absolute; inset: -40px; background-size: cover; background-position: center;
-        filter: blur(30px) brightness(0.5); }
-  body.blur .bg { display: block; }
-  .fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-         color: #aaa; font: 2rem sans-serif; text-align: center; padding: 2rem; }
-  .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 110px; height: 110px;
-         border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; background: rgba(0,0,0,0.6); color: #fff; font-size: 64px;
-         line-height: 1; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10; }
-  .nav.visible { opacity: 1; pointer-events: auto; }
-  #prev { left: 30px; } #next { right: 30px; }
-  body.controls { cursor: default; }
-  #name { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); max-width: 80%;
-          padding: 10px 20px; border-radius: 12px; background: rgba(0,0,0,0.55); color: #fff;
-          font: 22px sans-serif; text-align: center; overflow-wrap: anywhere; z-index: 10;
-          opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-  .title { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
-           color: #fff; font: 300 min(22vw, 260px) / 1 sans-serif; letter-spacing: 0.05em;
-           text-align: center; padding: 5vw; overflow-wrap: anywhere; }
-  .slide.is-title .title { display: flex; }
-  .slide.is-title .fg, .slide.is-title .bg, .slide.is-countdown .fg, .slide.is-countdown .bg { display: none; }
-  /* Aftelklok: rustig kleurverloop, geen zware effecten (licht voor de Pi) */
-  .countdown { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center;
-               justify-content: center; gap: 3vh; color: #fff; text-align: center; padding: 5vw;
-               font-family: sans-serif; background: linear-gradient(135deg, #1d2b64 0%, #4b3f8f 55%, #a4508b 100%); }
-  .slide.is-countdown .countdown { display: flex; }
-  .countdown .cd-title { font-size: min(9vw, 120px); font-weight: 300; overflow-wrap: anywhere; }
-  .countdown .cd-days { font-size: min(26vw, 340px); font-weight: 700; line-height: 1; }
-  .countdown .cd-days.today { font-size: min(14vw, 200px); }
-  .countdown .cd-label { font-size: min(5vw, 64px); font-weight: 300; opacity: 0.9; }
-  #reshuffle { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 110px; height: 110px;
-               border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; background: rgba(0,0,0,0.6); color: #fff; font-size: 56px; line-height: 1;
-               cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10; }
-  #reshuffle.visible { opacity: 1; pointer-events: auto; }
-  /* Voortgang in de serie: leeg bij de eerste slide, vol bij de laatste */
-  #progress { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255,255,255,0.2);
-              z-index: 10; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-  #progress.visible { opacity: 1; }
-  #progress div { height: 100%; width: 0; background: #fff; }
-  #name small { display: block; color: #bbb; font-size: 16px; margin-top: 2px; }
-  #name.visible { opacity: 1; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="msg">Foto's laden…</div>

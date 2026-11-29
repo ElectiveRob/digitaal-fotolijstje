@@ -32,7 +32,7 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 - Foto's: `object-fit: contain` op zwart. Optioneel vage achtergrond (`BLUR_BACKGROUND`, standaard uit, zwaar voor de Pi).
 - Overgang: crossfade via alleen `opacity` op een GPU-laag, duur `TRANSITION_SECONDS` (standaard 1, `0` = direct). Foto's worden eerst volledig gedecodeerd (`img.decode()`).
 - Elke slide staat `SLIDE_SECONDS` (standaard 15) in beeld.
-- De HTML-pagina wordt met `Cache-Control: no-cache` geserveerd.
+- HTML, CSS en JS worden met `Cache-Control: no-cache` geserveerd (geen oude versie na een update).
 
 ## Controls (klik/tik op het scherm)
 - Verschijnen bij klik/tik en verdwijnen na **5 seconden** zonder interactie.
@@ -68,7 +68,7 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 - `app/services/photo_service.py`: `PhotoService` (scannen per hoofdmap, serie kiezen, veilig pad, klaarzetten).
 - `app/services/image_cache.py`: `ImageCache` (verkleinen/omzetten, HEIC, EXIF).
 - `app/services/countdown_service.py`: `CountdownService` (YAML lezen, verleden weglaten, sorteren).
-- `app/static/index.html`: de volledige UI (HTML/CSS/JS, geen build-stap).
+- `app/static/index.html`: UI-opbouw en JavaScript. `app/static/style.css`: alle styling. Geen build-stap.
 - `tests/`: pytest-tests voor de services (`pip install -r requirements-dev.txt && pytest -q tests`).
 
 ## Deployment
