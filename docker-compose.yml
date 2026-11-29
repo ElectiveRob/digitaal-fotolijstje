@@ -11,10 +11,13 @@ services:
       PHOTO_COUNT: 20        # aantal willekeurige foto's per ronde
       SLIDE_SECONDS: 15      # seconden per foto
       REFRESH_MINUTES: 60    # na zoveel minuten 20 nieuwe foto's kiezen
+      TRANSITION_SECONDS: 1  # 0 = geen overgang (lichtst voor de Pi)
+      BLUR_BACKGROUND: "false"  # vage achtergrond, zwaar voor de Pi
+      MAX_SIZE: 1920         # stem af op je scherm
       RESCAN_MINUTES: 360    # hoe vaak de NAS opnieuw wordt doorzocht
     volumes:
       - nas-fotos:/photos:ro
-      - cache:/cache          # omgezette HEIC-foto's
+      - cache:/cache          # verkleinde/omgezette kopieën (originelen blijven ongemoeid)
 
 volumes:
   cache:

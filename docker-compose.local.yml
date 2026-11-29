@@ -11,9 +11,12 @@ services:
       PHOTO_COUNT: 20
       SLIDE_SECONDS: 5       # sneller wisselen tijdens het testen
       REFRESH_MINUTES: 60
+      TRANSITION_SECONDS: 1  # 0 = geen overgang (lichtst voor de Pi)
+      BLUR_BACKGROUND: "false"  # vage achtergrond, zwaar voor de Pi
+      MAX_SIZE: 1920         # stem af op je scherm
     volumes:
       - ${LOCAL_PHOTO_DIR:-./fotos}:/photos:ro
-      - cache:/cache          # omgezette HEIC-foto's
+      - cache:/cache          # verkleinde/omgezette kopieën (originelen blijven ongemoeid)
 
 volumes:
   cache:

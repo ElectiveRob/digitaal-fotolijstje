@@ -7,9 +7,10 @@ De Pi laat de pagina zien in een browser in kioskmodus (volledig scherm, geen kn
 - Klik of tik op het scherm om knoppen voor de vorige en volgende foto te tonen (ze verdwijnen na 5 seconden). Met een toetsenbord werken de pijltjestoetsen ook.
 - Na `REFRESH_MINUTES` (standaard 60) worden er 20 nieuwe willekeurige foto's gekozen.
 - Submappen worden meegenomen; systeemmappen van NAS'en (`@eaDir`, `.@__thumb`, `#recycle`) worden overgeslagen.
-- Ondersteund: JPG, PNG, WebP, GIF, BMP en **HEIC/HEIF** (iPhone). HEIC-foto's worden op de server eenmalig omgezet naar JPEG
-  (rechtop gedraaid, maximaal `MAX_SIZE` pixels) en bewaard in het `cache`-volume. De gekozen 20 foto's worden
-  alvast op de achtergrond omgezet, zodat de slideshow niet hoeft te wachten.
+- Ondersteund: JPG, PNG, WebP, GIF, BMP en **HEIC/HEIF** (iPhone).
+- Voor een soepele slideshow op de Pi maakt de server van elke foto eenmalig een verkleinde JPEG-kopie
+  (rechtop gedraaid, maximaal `MAX_SIZE` pixels) in het `cache`-volume. HEIC wordt zo ook omgezet. De gekozen
+  20 foto's worden alvast op de achtergrond verwerkt. **Je originele foto's worden alleen gelezen, nooit aangepast.**
 - De NAS wordt alleen-lezen gekoppeld: het lijstje kan nooit foto's wijzigen of verwijderen.
 
 ## Instellingen
@@ -21,8 +22,10 @@ De Pi laat de pagina zien in een browser in kioskmodus (volledig scherm, geen kn
 | `REFRESH_MINUTES` | `60` | Na zoveel minuten een nieuwe selectie |
 | `RESCAN_MINUTES` | `360` | Hoe vaak de fotomap opnieuw wordt doorzocht |
 | `PHOTO_DIR` | `/photos` | Fotomap in de container |
-| `MAX_SIZE` | `2560` | Langste zijde (pixels) van omgezette HEIC-foto's |
-| `CACHE_DIR` | `/cache` | Map voor omgezette HEIC-foto's |
+| `TRANSITION_SECONDS` | `1` | Duur van de overgang in seconden, `0` = direct wisselen |
+| `BLUR_BACKGROUND` | `false` | Vage foto als achtergrond (mooi, maar zwaar voor de Pi) |
+| `MAX_SIZE` | `1920` | Langste zijde (pixels) van de verkleinde kopieën, stem af op je scherm |
+| `CACHE_DIR` | `/cache` | Map voor verkleinde/omgezette kopieën |
 
 ## Installatie op de Raspberry Pi
 

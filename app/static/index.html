@@ -6,10 +6,13 @@
 <title>Fotolijstje</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
-  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.5s ease-in-out; }
+  /* Alleen opacity animeren op een eigen GPU-laag: licht voor de Raspberry Pi */
+  .slide { position: absolute; inset: 0; opacity: 0; will-change: opacity; transform: translateZ(0);
+           transition: opacity var(--fade, 1s) linear; }
   .slide.show { opacity: 1; }
-  .bg { position: absolute; inset: -40px; background-size: cover; background-position: center;
+  .bg { display: none; position: absolute; inset: -40px; background-size: cover; background-position: center;
         filter: blur(30px) brightness(0.5); }
+  body.blur .bg { display: block; }
   .fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
          color: #aaa; font: 2rem sans-serif; text-align: center; padding: 2rem; }
@@ -40,6 +43,8 @@ async function load() {
     const r = await fetch("/api/photos", { cache: "no-store" });
     const d = await r.json();
     photos = d.photos; pos = -1; slideMs = d.slideSeconds * 1000;
+    document.documentElement.style.setProperty("--fade", d.transitionSeconds + "s");
+    document.body.classList.toggle("blur", !!d.blurBackground);
     if (!photos.length) { msg.style.display = "flex"; msg.textContent = "Geen foto's gevonden in de fotomap."; return; }
     msg.style.display = "none";
     go(1);
@@ -57,15 +62,17 @@ function go(step) {
   pos = (pos + step + photos.length) % photos.length;
   const my = ++token, src = url(photos[pos]);
   const img = new Image();
-  img.onload = () => { if (my === token) show(src); };
-  img.onerror = () => { if (my === token) timer = setTimeout(() => go(step), 500); };
   img.src = src;
+  // Eerst volledig decoderen, dan pas tonen: voorkomt haperen tijdens de overgang
+  img.decode()
+    .then(() => { if (my === token) show(src); })
+    .catch(() => { if (my === token) timer = setTimeout(() => go(step), 500); });
 }
 
 function show(src) {
   const nxt = slides[1 - cur];
   nxt.querySelector(".fg").src = src;
-  nxt.querySelector(".bg").style.backgroundImage = `url("${src}")`;
+  if (document.body.classList.contains("blur")) nxt.querySelector(".bg").style.backgroundImage = `url("${src}")`;
   nxt.classList.add("show");
   slides[cur].classList.remove("show");
   cur = 1 - cur;
