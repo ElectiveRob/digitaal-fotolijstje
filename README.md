@@ -126,3 +126,23 @@ pip install -r requirements.txt
 cd app && PHOTO_DIR=~/Pictures uvicorn main:app --reload --port 8080
 # open http://localhost:8080
 ```
+
+## Opbouw van de code
+
+```
+app/
+  main.py                    FastAPI-routes (alleen HTTP)
+  config.py                  instellingen uit omgevingsvariabelen
+  services/
+    photo_service.py         foto's zoeken, willekeurig kiezen, veilig pad bepalen
+    image_cache.py           verkleinde/omgezette JPEG-kopieën in de cache (HEIC, EXIF)
+  static/index.html          de slideshow in de browser
+tests/                       pytest-tests voor de services
+```
+
+Tests draaien:
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q tests
+```

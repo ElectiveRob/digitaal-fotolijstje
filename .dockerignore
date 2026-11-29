@@ -4,3 +4,5 @@
 test-photos
 fotos
 .venv
+tests
+.pytest_cache
