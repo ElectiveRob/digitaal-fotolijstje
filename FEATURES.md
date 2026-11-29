@@ -45,17 +45,23 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 ## Aftelklokken
 - Ingesteld in `countdowns.yml` (naast `docker-compose.yml`, gekoppeld als `/config/countdowns.yml:ro`, pad via `COUNTDOWNS_FILE`).
 - Per item `title` en `date` (`JJJJ-MM-DD`). Een lijst, of onder de sleutel `countdowns:`.
-- Slide: titel, groot het **aantal dagen** en "nog N dagen" / "nog 1 dag"; op de dag zelf **"Vandaag!"**. Achtergrond: rustig kleurverloop.
+- Slide: titel, groot het **aantal dagen** en "nog N dagen" / "nog 1 dag"; op de dag zelf **"Vandaag!"**. Achtergrond: gradient, **per afteller een eigen kleur** (zie hieronder).
 - **Datums in het verleden worden niet getoond** (gefilterd op de server én in de browser, op de lokale datum van de Pi).
 - Na elke `COUNTDOWN_EVERY` foto's (standaard 5, `0` = uit) één afteller; ze rouleren, ook over series heen.
 - Heeft een serie minder foto's dan `COUNTDOWN_EVERY`, dan komt er toch één afteller aan het eind van de serie.
+- **Kleuren:** een vast palet van 8 donkere gradients (`app/services/colors.py`), niet instelbaar in de YAML.
+  - Elke nieuwe ronde (uur of knop "nieuwe set") krijgt elke afteller (herkend aan zijn titel) een kleur; binnen de ronde blijft die gelijk.
+  - Liefst elke afteller een eigen kleur; bij meer aftellers dan kleuren hergebruik, maar aftellers die na elkaar komen (ook laatste en eerste) nooit dezelfde kleur.
+  - Elke ronde opnieuw gehusseld, waar mogelijk een andere kleur dan de vorige ronde.
+  - Leesbaarheid: elke kleurstop heeft minstens 4.5:1 contrast met wit (WCAG AA); te lichte kleuren worden automatisch donkerder gemaakt.
+  - De kleuren worden op de server bepaald en meegestuurd in `/api/photos` (`countdowns[].colors`).
 - Het bestand wordt bij elke ronde opnieuw gelezen (geen herstart nodig). Ontbrekend/leeg/ongeldig bestand = geen aftellers, geen fout. Ongeldige items worden overgeslagen.
 
 ## API
 | Route | Wat |
 |---|---|
 | `GET /` | De slideshow (`app/static/index.html`) |
-| `GET /api/photos?exclude=<map>` | Nieuwe serie: `folder`, `photos` (relatieve paden), `countdowns`, `countdownEvery`, `slideSeconds`, `refreshMinutes`, `transitionSeconds`, `blurBackground`. `exclude` = huidige map overslaan als er andere zijn |
+| `GET /api/photos?exclude=<map>` | Nieuwe serie: `folder`, `photos` (relatieve paden), `countdowns` (`title`, `date`, `colors`), `countdownEvery`, `slideSeconds`, `refreshMinutes`, `transitionSeconds`, `blurBackground`. `exclude` = huidige map overslaan als er andere zijn |
 | `GET /photo/<pad>` | De foto (verkleinde kopie uit de cache of origineel) |
 | `GET /health` | `{"ok": true}` voor de Docker-healthcheck |
 
@@ -67,7 +73,8 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 - `app/main.py`: alleen FastAPI-routes. `app/config.py`: `Settings` uit omgevingsvariabelen.
 - `app/services/photo_service.py`: `PhotoService` (scannen per hoofdmap, serie kiezen, veilig pad, klaarzetten).
 - `app/services/image_cache.py`: `ImageCache` (verkleinen/omzetten, HEIC, EXIF).
-- `app/services/countdown_service.py`: `CountdownService` (YAML lezen, verleden weglaten, sorteren).
+- `app/services/countdown_service.py`: `CountdownService` (YAML lezen, verleden weglaten, sorteren, kleuren per ronde).
+- `app/services/colors.py`: kleurenpalet, contrastcontrole en kleurverdeling.
 - `app/static/index.html`: UI-opbouw en JavaScript. `app/static/style.css`: alle styling. Geen build-stap.
 - `tests/`: pytest-tests voor de services (`pip install -r requirements-dev.txt && pytest -q tests`).
 

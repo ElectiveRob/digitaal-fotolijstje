@@ -57,3 +57,15 @@ def test_invalid_entries_and_yaml_are_skipped(tmp_path):
 def test_countdowns_key_is_allowed(tmp_path):
     svc = write(tmp_path, "countdowns:\n  - title: Verjaardag\n    date: '2027-03-05'\n")
     assert svc.upcoming(TODAY) == [{"title": "Verjaardag", "date": "2027-03-05"}]
+
+
+def test_new_round_colors_stay_per_round_and_change_next_round(tmp_path):
+    svc = write(tmp_path, "- title: A\n  date: 2027-01-01\n- title: B\n  date: 2027-02-01\n- title: C\n  date: 2027-03-01\n")
+    first = {c["title"]: c["colors"] for c in svc.new_round(TODAY)}
+    assert len({tuple(v) for v in first.values()}) == 3  # elk een eigen kleur
+    second = {c["title"]: c["colors"] for c in svc.new_round(TODAY)}
+    assert all(first[t] != second[t] for t in first)  # volgende ronde andere kleur
+
+
+def test_new_round_without_countdowns(tmp_path):
+    assert CountdownService(tmp_path / "nee.yml").new_round(TODAY) == []

@@ -49,7 +49,7 @@ def photos(exclude: str | None = None):
         "refreshMinutes": settings.refresh_minutes,
         "transitionSeconds": settings.transition_seconds,
         "blurBackground": settings.blur_background,
-        "countdowns": countdown_service.upcoming(),
+        "countdowns": countdown_service.new_round(),  # met kleuren voor deze ronde
         "countdownEvery": settings.countdown_every,  # na elke N foto's een aftelklok
     }
 

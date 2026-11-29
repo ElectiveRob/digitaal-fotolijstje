@@ -61,6 +61,8 @@ Zet je aftelklokken in `countdowns.yml`, naast `docker-compose.yml`:
 - Na elke `COUNTDOWN_EVERY` foto's (standaard 5) komt er een aftelklok, steeds de volgende uit de lijst.
   Heeft de gekozen map minder foto's, dan komt er één aftelklok aan het eind van de serie.
 - De slide toont de titel en het aantal dagen ("nog 12 dagen"). Op de dag zelf staat er "Vandaag!".
+- Elke aftelklok krijgt een eigen kleurverloop. Die kleur blijft het hele uur hetzelfde en wisselt bij de volgende ronde.
+  Alle kleuren zijn donker genoeg voor goed leesbare witte tekst.
 - Datums in het verleden worden niet meer getoond.
 - Je kunt het bestand aanpassen terwijl het lijstje draait. Bij de volgende ronde (`REFRESH_MINUTES`) wordt het opgepikt.
 - Geen `countdowns.yml`, of een lege lijst, betekent gewoon geen aftelklokken.
@@ -175,6 +177,7 @@ app/
     photo_service.py         foto's per hoofdmap zoeken, serie kiezen, veilig pad bepalen
     image_cache.py           verkleinde/omgezette JPEG-kopieën in de cache (HEIC, EXIF)
     countdown_service.py     aftelklokken uit countdowns.yml
+    colors.py                kleurenpalet en kleurverdeling voor de aftelklokken
   static/index.html          de slideshow in de browser (HTML + JavaScript)
   static/style.css           de styling
 tests/                       pytest-tests voor de services

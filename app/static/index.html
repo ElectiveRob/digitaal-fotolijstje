@@ -111,6 +111,10 @@ function show(item, src) {
   } else if (item.countdown) {
     const days = daysUntil(item.countdown.date);
     nxt.querySelector(".cd-title").textContent = item.countdown.title;
+    // Eigen gradient per aftelklok, gelijk binnen de ronde (kleuren komen van de server)
+    const c = item.countdown.colors;
+    nxt.querySelector(".countdown").style.background =
+      c && c.length === 3 ? `linear-gradient(135deg, ${c[0]} 0%, ${c[1]} 55%, ${c[2]} 100%)` : "";
     const daysEl = nxt.querySelector(".cd-days");
     daysEl.textContent = days === 0 ? "Vandaag!" : days;
     daysEl.classList.toggle("today", days === 0);
