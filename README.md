@@ -123,7 +123,7 @@ Je kunt `LOCAL_PHOTO_DIR=...` ook in `.env` zetten. Stoppen doe je met `Ctrl+C`,
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cd app && PHOTO_DIR=~/Pictures uvicorn main:app --reload --port 8080
+cd app && PHOTO_DIR=~/Pictures CACHE_DIR=/tmp/fotolijstje-cache uvicorn main:app --reload --port 8080
 # open http://localhost:8080
 ```
 
