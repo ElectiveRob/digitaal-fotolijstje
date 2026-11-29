@@ -14,8 +14,11 @@ services:
       RESCAN_MINUTES: 360    # hoe vaak de NAS opnieuw wordt doorzocht
     volumes:
       - nas-fotos:/photos:ro
+      - cache:/cache          # omgezette HEIC-foto's
 
 volumes:
+  cache:
+
   # --- Optie 1: SMB/CIFS (Synology, QNAP, Windows-share) ---
   nas-fotos:
     driver: local

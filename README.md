@@ -7,7 +7,9 @@ De Pi laat de pagina zien in een browser in kioskmodus (volledig scherm, geen kn
 - Klik of tik op het scherm om knoppen voor de vorige en volgende foto te tonen (ze verdwijnen na 5 seconden). Met een toetsenbord werken de pijltjestoetsen ook.
 - Na `REFRESH_MINUTES` (standaard 60) worden er 20 nieuwe willekeurige foto's gekozen.
 - Submappen worden meegenomen; systeemmappen van NAS'en (`@eaDir`, `.@__thumb`, `#recycle`) worden overgeslagen.
-- Ondersteund: JPG, PNG, WebP, GIF, BMP. (HEIC van iPhones wordt door browsers niet getoond.)
+- Ondersteund: JPG, PNG, WebP, GIF, BMP en **HEIC/HEIF** (iPhone). HEIC-foto's worden op de server eenmalig omgezet naar JPEG
+  (rechtop gedraaid, maximaal `MAX_SIZE` pixels) en bewaard in het `cache`-volume. De gekozen 20 foto's worden
+  alvast op de achtergrond omgezet, zodat de slideshow niet hoeft te wachten.
 - De NAS wordt alleen-lezen gekoppeld: het lijstje kan nooit foto's wijzigen of verwijderen.
 
 ## Instellingen
@@ -19,8 +21,13 @@ De Pi laat de pagina zien in een browser in kioskmodus (volledig scherm, geen kn
 | `REFRESH_MINUTES` | `60` | Na zoveel minuten een nieuwe selectie |
 | `RESCAN_MINUTES` | `360` | Hoe vaak de fotomap opnieuw wordt doorzocht |
 | `PHOTO_DIR` | `/photos` | Fotomap in de container |
+| `MAX_SIZE` | `2560` | Langste zijde (pixels) van omgezette HEIC-foto's |
+| `CACHE_DIR` | `/cache` | Map voor omgezette HEIC-foto's |
 
 ## Installatie op de Raspberry Pi
+
+Gebruik een Raspberry Pi 3, 4 of 5 met **Raspberry Pi OS 64-bit** (de 32-bit versie wordt niet ondersteund,
+omdat de HEIC-bibliotheek daar niet voor bestaat).
 
 1. Installeer Docker:
    ```bash
@@ -83,7 +90,7 @@ en schakel onder *Display Options* het schermbeveiliging/blanking uit.
 
 ## Kant-en-klaar image (optioneel)
 
-Bij elke push naar `main` bouwt GitHub Actions een multi-arch image (amd64, arm64, armv7) naar
+Bij elke push naar `main` bouwt GitHub Actions een multi-arch image (amd64 en arm64) naar
 `ghcr.io/<jouw-github-naam>/digitaal-fotolijstje:latest`. Vervang in `docker-compose.yml` dan
 `build: .` door die `image:`-regel, zodat de Pi niet zelf hoeft te bouwen. Omdat de repo privé is,
 moet de Pi eenmalig inloggen: `docker login ghcr.io` (met een GitHub-token met `read:packages`).

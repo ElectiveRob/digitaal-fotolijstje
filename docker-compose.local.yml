@@ -13,3 +13,7 @@ services:
       REFRESH_MINUTES: 60
     volumes:
       - ${LOCAL_PHOTO_DIR:-./fotos}:/photos:ro
+      - cache:/cache          # omgezette HEIC-foto's
+
+volumes:
+  cache:

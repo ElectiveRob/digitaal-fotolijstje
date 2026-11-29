@@ -1,4 +1,5 @@
 """Digitaal fotolijstje: kiest willekeurig foto's uit een map en serveert een slideshow (FastAPI)."""
+import hashlib
 import os
 import random
 import threading
@@ -9,13 +10,20 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
+
+register_heif_opener()
 
 PHOTO_DIR = Path(os.environ.get("PHOTO_DIR", "/photos")).resolve()
 PHOTO_COUNT = int(os.environ.get("PHOTO_COUNT", "20"))
 SLIDE_SECONDS = int(os.environ.get("SLIDE_SECONDS", "15"))
 REFRESH_MINUTES = int(os.environ.get("REFRESH_MINUTES", "60"))
 RESCAN_MINUTES = int(os.environ.get("RESCAN_MINUTES", "360"))
-EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
+CACHE_DIR = Path(os.environ.get("CACHE_DIR", "/cache"))
+MAX_SIZE = int(os.environ.get("MAX_SIZE", "2560"))  # langste zijde van omgezette foto's
+CONVERT = {".heic", ".heif"}  # browsers tonen dit niet: server zet om naar JPEG
+EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"} | CONVERT
 STATIC_DIR = Path(__file__).parent / "static"
 
 _lock = threading.Lock()
@@ -50,14 +58,52 @@ async def lifespan(_app: FastAPI):
     yield
 
 
+_converting: dict[str, threading.Lock] = {}
+
+
+def cached_jpeg(src: Path) -> Path:
+    """Zet een HEIC-foto (eenmalig) om naar JPEG in de cache, rechtop gedraaid volgens EXIF."""
+    st = src.stat()
+    key = hashlib.sha1(f"{src}|{st.st_mtime_ns}|{st.st_size}|{MAX_SIZE}".encode()).hexdigest()
+    out = CACHE_DIR / f"{key}.jpg"
+    if out.exists():
+        return out
+    with _lock:
+        lock = _converting.setdefault(key, threading.Lock())
+    with lock:
+        if not out.exists():
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            with Image.open(src) as im:
+                im = ImageOps.exif_transpose(im).convert("RGB")
+                im.thumbnail((MAX_SIZE, MAX_SIZE))
+                tmp = out.with_suffix(".tmp")
+                im.save(tmp, "JPEG", quality=88, optimize=True)
+                tmp.replace(out)
+    with _lock:
+        _converting.pop(key, None)
+    return out
+
+
+def preconvert(rels: list[str]) -> None:
+    """Zet de gekozen HEIC-foto's alvast om, zodat de slideshow niet hoeft te wachten."""
+    for rel in rels:
+        if Path(rel).suffix.lower() in CONVERT:
+            try:
+                cached_jpeg(PHOTO_DIR / rel)
+            except Exception as e:  # kapotte foto: overslaan
+                print(f"Kon {rel} niet omzetten: {e}", flush=True)
+
+
 app = FastAPI(title="Digitaal fotolijstje", docs_url=None, redoc_url=None, lifespan=lifespan)
 
 
 @app.get("/api/photos")
 def photos():
     files = all_files()
+    chosen = random.sample(files, min(PHOTO_COUNT, len(files)))
+    threading.Thread(target=preconvert, args=(chosen,), daemon=True).start()
     return {
-        "photos": random.sample(files, min(PHOTO_COUNT, len(files))),
+        "photos": chosen,
         "slideSeconds": SLIDE_SECONDS,
         "refreshMinutes": REFRESH_MINUTES,
     }
@@ -74,6 +120,11 @@ def photo(rel: str):
     if (PHOTO_DIR not in target.parents or not target.is_file()
             or target.suffix.lower() not in EXTENSIONS):
         raise HTTPException(status_code=404)
+    if target.suffix.lower() in CONVERT:
+        try:
+            target = cached_jpeg(target)
+        except Exception:
+            raise HTTPException(status_code=404)
     return FileResponse(target, headers={"Cache-Control": "max-age=86400"})
 
 
