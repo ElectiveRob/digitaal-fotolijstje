@@ -72,7 +72,9 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 - `tests/`: pytest-tests voor de services (`pip install -r requirements-dev.txt && pytest -q tests`).
 
 ## Deployment
-- `Dockerfile`: `python:3.12-slim`, draait als niet-root gebruiker, uvicorn op poort 8080, healthcheck.
+- `Dockerfile`: `python:3.14-slim`, draait als niet-root gebruiker, uvicorn op poort 8080, healthcheck.
 - `docker-compose.yml`: Pi met NAS-volume (SMB standaard, NFS als alternatief), gegevens in `.env`.
 - `docker-compose.local.yml`: lokaal testen met een gewone map (`LOCAL_PHOTO_DIR`, standaard `./fotos`).
-- GitHub Actions: tests, daarna multi-arch image (`linux/amd64`, `linux/arm64`) naar `ghcr.io/electiverob/digitaal-fotolijstje`. Geen armv7: pillow-heif heeft daar geen wheels.
+- GitHub Actions: tests en `pip-audit` (Python-kwetsbaarheden), Trivy-scan van het image (faalt bij HIGH/CRITICAL met een beschikbare fix), daarna multi-arch image (`linux/amd64`, `linux/arm64`) naar `ghcr.io/electiverob/digitaal-fotolijstje`. Geen armv7: pillow-heif heeft daar geen wheels.
+- Dependabot (`.github/dependabot.yml`) opent wekelijks PR's voor updates van pip-pakketten, het base image en GitHub Actions.
+- Versies staan vast in `requirements.txt` (inclusief `starlette`, de basis van FastAPI).
