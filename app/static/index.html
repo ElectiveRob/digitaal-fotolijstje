@@ -22,6 +22,12 @@
   .nav.visible { opacity: 1; pointer-events: auto; }
   #prev { left: 30px; } #next { right: 30px; }
   body.controls { cursor: default; }
+  #name { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); max-width: 80%;
+          padding: 10px 20px; border-radius: 12px; background: rgba(0,0,0,0.55); color: #fff;
+          font: 22px sans-serif; text-align: center; overflow-wrap: anywhere; z-index: 10;
+          opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  #name small { display: block; color: #bbb; font-size: 16px; margin-top: 2px; }
+  #name.visible { opacity: 1; }
 </style>
 </head>
 <body>
@@ -30,10 +36,12 @@
 <div class="slide" id="b"><div class="bg"></div><img class="fg" alt=""></div>
 <button class="nav" id="prev" aria-label="Vorige foto">&#8249;</button>
 <button class="nav" id="next" aria-label="Volgende foto">&#8250;</button>
+<div id="name"></div>
 <script>
 const slides = [document.getElementById("a"), document.getElementById("b")];
 const msg = document.getElementById("msg");
-const navButtons = [document.getElementById("prev"), document.getElementById("next")];
+const nameBox = document.getElementById("name");
+const navButtons = [document.getElementById("prev"), document.getElementById("next"), nameBox];
 let photos = [], pos = -1, cur = 0, slideMs = 15000, timer = null, hideTimer = null, token = 0;
 
 const url = p => "/photo/" + p.split("/").map(encodeURIComponent).join("/");
@@ -64,8 +72,9 @@ function go(step) {
   const img = new Image();
   img.src = src;
   // Eerst volledig decoderen, dan pas tonen: voorkomt haperen tijdens de overgang
+  const rel = photos[pos];
   img.decode()
-    .then(() => { if (my === token) show(src); })
+    .then(() => { if (my === token) { show(src); setName(rel); } })
     .catch(() => { if (my === token) timer = setTimeout(() => go(step), 500); });
 }
 
@@ -77,6 +86,17 @@ function show(src) {
   slides[cur].classList.remove("show");
   cur = 1 - cur;
   timer = setTimeout(() => go(1), slideMs);
+}
+
+// Bestandsnaam (met map eronder) tonen in de controls-weergave
+function setName(rel) {
+  const i = rel.lastIndexOf("/");
+  nameBox.textContent = rel.slice(i + 1);
+  if (i > 0) {
+    const folder = document.createElement("small");
+    folder.textContent = rel.slice(0, i);
+    nameBox.appendChild(folder);
+  }
 }
 
 // Klik/tik op het scherm: vorige/volgende-knoppen 5 seconden tonen

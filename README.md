@@ -4,7 +4,7 @@ Een eenvoudig digitaal fotolijstje voor de Raspberry Pi. Een kleine webapp ([Fas
 **willekeurig 20 foto's** uit een map op je NAS en toont ze als slideshow met een zachte overgang.
 De Pi laat de pagina zien in een browser in kioskmodus (volledig scherm, geen knoppen).
 
-- Klik of tik op het scherm om knoppen voor de vorige en volgende foto te tonen (ze verdwijnen na 5 seconden). Met een toetsenbord werken de pijltjestoetsen ook.
+- Klik of tik op het scherm om knoppen voor de vorige en volgende foto en de bestandsnaam (met map) te tonen (ze verdwijnen na 5 seconden). Met een toetsenbord werken de pijltjestoetsen ook.
 - Na `REFRESH_MINUTES` (standaard 60) worden er 20 nieuwe willekeurige foto's gekozen.
 - Submappen worden meegenomen; systeemmappen van NAS'en (`@eaDir`, `.@__thumb`, `#recycle`) worden overgeslagen.
 - Ondersteund: JPG, PNG, WebP, GIF, BMP en **HEIC/HEIF** (iPhone).
