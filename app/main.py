@@ -22,6 +22,8 @@ REFRESH_MINUTES = int(os.environ.get("REFRESH_MINUTES", "60"))
 RESCAN_MINUTES = int(os.environ.get("RESCAN_MINUTES", "360"))
 CACHE_DIR = Path(os.environ.get("CACHE_DIR", "/cache"))
 MAX_SIZE = int(os.environ.get("MAX_SIZE", "2560"))  # langste zijde van omgezette foto's
+if CACHE_DIR.resolve() == PHOTO_DIR or PHOTO_DIR in CACHE_DIR.resolve().parents:
+    raise SystemExit("CACHE_DIR mag niet in de fotomap liggen: originele foto's worden nooit aangeraakt.")
 CONVERT = {".heic", ".heif"}  # browsers tonen dit niet: server zet om naar JPEG
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"} | CONVERT
 STATIC_DIR = Path(__file__).parent / "static"
