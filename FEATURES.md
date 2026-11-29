@@ -48,6 +48,7 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 - Slide: titel, groot het **aantal dagen** en "nog N dagen" / "nog 1 dag"; op de dag zelf **"Vandaag!"**. Achtergrond: rustig kleurverloop.
 - **Datums in het verleden worden niet getoond** (gefilterd op de server én in de browser, op de lokale datum van de Pi).
 - Na elke `COUNTDOWN_EVERY` foto's (standaard 5, `0` = uit) één afteller; ze rouleren, ook over series heen.
+- Heeft een serie minder foto's dan `COUNTDOWN_EVERY`, dan komt er toch één afteller aan het eind van de serie.
 - Het bestand wordt bij elke ronde opnieuw gelezen (geen herstart nodig). Ontbrekend/leeg/ongeldig bestand = geen aftellers, geen fout. Ongeldige items worden overgeslagen.
 
 ## API

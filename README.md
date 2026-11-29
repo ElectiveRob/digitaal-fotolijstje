@@ -59,6 +59,7 @@ Zet je aftelklokken in `countdowns.yml`, naast `docker-compose.yml`:
 ```
 
 - Na elke `COUNTDOWN_EVERY` foto's (standaard 5) komt er een aftelklok, steeds de volgende uit de lijst.
+  Heeft de gekozen map minder foto's, dan komt er één aftelklok aan het eind van de serie.
 - De slide toont de titel en het aantal dagen ("nog 12 dagen"). Op de dag zelf staat er "Vandaag!".
 - Datums in het verleden worden niet meer getoond.
 - Je kunt het bestand aanpassen terwijl het lijstje draait. Bij de volgende ronde (`REFRESH_MINUTES`) wordt het opgepikt.

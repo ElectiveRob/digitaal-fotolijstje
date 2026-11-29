@@ -120,10 +120,13 @@ function buildSeries(d) {
   const cds = (d.countdowns || []).filter(c => daysUntil(c.date) >= 0);
   const every = d.countdownEvery > 0 ? d.countdownEvery : 0;
   const list = [{ title: d.folder }];
+  let added = 0;
   d.photos.forEach((p, i) => {
     list.push({ photo: p });
-    if (cds.length && every && (i + 1) % every === 0) list.push({ countdown: cds[cdNext++ % cds.length] });
+    if (cds.length && every && (i + 1) % every === 0) { list.push({ countdown: cds[cdNext++ % cds.length] }); added++; }
   });
+  // Kleine serie (minder foto's dan COUNTDOWN_EVERY): toch één aftelklok aan het eind
+  if (cds.length && every && !added) list.push({ countdown: cds[cdNext++ % cds.length] });
   return list;
 }
 
