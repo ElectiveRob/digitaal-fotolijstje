@@ -1,0 +1,15 @@
+# Lokaal testen met een fotomap op je eigen computer (geen NAS nodig).
+# Start:  docker compose -f docker-compose.local.yml up --build
+# Andere map gebruiken:  LOCAL_PHOTO_DIR=~/Pictures docker compose -f docker-compose.local.yml up --build
+services:
+  fotolijstje:
+    build: .
+    container_name: fotolijstje-local
+    ports:
+      - "8080:8080"
+    environment:
+      PHOTO_COUNT: 20
+      SLIDE_SECONDS: 5       # sneller wisselen tijdens het testen
+      REFRESH_MINUTES: 60
+    volumes:
+      - ${LOCAL_PHOTO_DIR:-./fotos}:/photos:ro

@@ -87,6 +87,26 @@ Bij elke push naar `main` bouwt GitHub Actions een multi-arch image (amd64, arm6
 `build: .` door die `image:`-regel, zodat de Pi niet zelf hoeft te bouwen. Omdat de repo privé is,
 moet de Pi eenmalig inloggen: `docker login ghcr.io` (met een GitHub-token met `read:packages`).
 
+## Lokaal testen met Docker (bijv. op je Mac)
+
+Met `docker-compose.local.yml` koppel je een gewone map op je computer in plaats van de NAS.
+Je hebt alleen [Docker Desktop](https://www.docker.com/products/docker-desktop/) nodig.
+
+```bash
+mkdir fotos                      # zet hier een paar foto's in
+docker compose -f docker-compose.local.yml up --build
+# open http://localhost:8080
+```
+
+Een andere map gebruiken, bijvoorbeeld je Afbeeldingen-map:
+
+```bash
+LOCAL_PHOTO_DIR=~/Pictures docker compose -f docker-compose.local.yml up --build
+```
+
+Je kunt `LOCAL_PHOTO_DIR=...` ook in `.env` zetten. Stoppen doe je met `Ctrl+C`, of met
+`docker compose -f docker-compose.local.yml down`. De map `fotos/` gaat niet mee naar git.
+
 ## Lokaal testen zonder Docker
 
 ```bash
