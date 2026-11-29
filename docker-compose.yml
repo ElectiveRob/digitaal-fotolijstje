@@ -1,0 +1,33 @@
+services:
+  fotolijstje:
+    build: .
+    # Of gebruik het kant-en-klare image uit GitHub Container Registry:
+    # image: ghcr.io/<jouw-github-naam>/digitaal-fotolijstje:latest
+    container_name: fotolijstje
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PHOTO_COUNT: 20        # aantal willekeurige foto's per ronde
+      SLIDE_SECONDS: 15      # seconden per foto
+      REFRESH_MINUTES: 60    # na zoveel minuten 20 nieuwe foto's kiezen
+      RESCAN_MINUTES: 360    # hoe vaak de NAS opnieuw wordt doorzocht
+    volumes:
+      - nas-fotos:/photos:ro
+
+volumes:
+  # --- Optie 1: SMB/CIFS (Synology, QNAP, Windows-share) ---
+  nas-fotos:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//${NAS_HOST}/${NAS_SHARE}"
+      o: "username=${NAS_USER},password=${NAS_PASSWORD},vers=3.0,ro,uid=1000,gid=1000"
+
+  # --- Optie 2: NFS --- (vervang het blok hierboven door dit blok)
+  # nas-fotos:
+  #   driver: local
+  #   driver_opts:
+  #     type: nfs
+  #     o: "addr=${NAS_HOST},nfsvers=4,ro,soft"
+  #     device: ":${NAS_NFS_PATH}"

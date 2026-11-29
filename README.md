@@ -1,0 +1,95 @@
+# Digitaal fotolijstje
+
+Een eenvoudig digitaal fotolijstje voor de Raspberry Pi. Een kleine webapp in Docker kiest
+**willekeurig 20 foto's** uit een map op je NAS en toont ze als slideshow met een zachte overgang.
+De Pi laat de pagina zien in een browser in kioskmodus (volledig scherm, geen knoppen).
+
+- Na `REFRESH_MINUTES` (standaard 60) worden er 20 nieuwe willekeurige foto's gekozen.
+- Submappen worden meegenomen; systeemmappen van NAS'en (`@eaDir`, `.@__thumb`, `#recycle`) worden overgeslagen.
+- Ondersteund: JPG, PNG, WebP, GIF, BMP. (HEIC van iPhones wordt door browsers niet getoond.)
+- De NAS wordt alleen-lezen gekoppeld: het lijstje kan nooit foto's wijzigen of verwijderen.
+
+## Instellingen
+
+| Variabele | Standaard | Betekenis |
+|---|---|---|
+| `PHOTO_COUNT` | `20` | Aantal willekeurige foto's per ronde |
+| `SLIDE_SECONDS` | `15` | Seconden per foto |
+| `REFRESH_MINUTES` | `60` | Na zoveel minuten een nieuwe selectie |
+| `RESCAN_MINUTES` | `360` | Hoe vaak de fotomap opnieuw wordt doorzocht |
+| `PHOTO_DIR` | `/photos` | Fotomap in de container |
+
+## Installatie op de Raspberry Pi
+
+1. Installeer Docker:
+   ```bash
+   curl -fsSL https://get.docker.com | sh
+   sudo usermod -aG docker $USER   # daarna opnieuw inloggen
+   ```
+2. Haal de code op en maak je instellingen:
+   ```bash
+   git clone https://github.com/<jouw-github-naam>/digitaal-fotolijstje.git
+   cd digitaal-fotolijstje
+   cp .env.example .env
+   nano .env        # NAS-adres, share en inloggegevens invullen
+   ```
+3. Kies in `docker-compose.yml` het volume voor **SMB/CIFS** (standaard) of **NFS** (zie hieronder).
+4. Start:
+   ```bash
+   docker compose up -d --build
+   ```
+5. Controleer op een andere computer: `http://<ip-van-de-pi>:8080`
+
+### SMB/CIFS (Synology, QNAP, Windows)
+
+Standaard in `docker-compose.yml`. Vul in `.env` `NAS_HOST`, `NAS_SHARE`, `NAS_USER` en
+`NAS_PASSWORD` in. Tip: maak op de NAS een aparte gebruiker met alleen leesrechten op de fotomap.
+Op de Pi is `cifs-utils` nodig: `sudo apt install cifs-utils`.
+
+### NFS
+
+Zet in `docker-compose.yml` het SMB-blok in commentaar en activeer het NFS-blok. Vul
+`NAS_HOST` en `NAS_NFS_PATH` (bijv. `/volume1/photo`) in `.env` in. Geef op de NAS het IP-adres
+van de Pi leesrechten op de NFS-share. Op de Pi is `nfs-common` nodig: `sudo apt install nfs-common`.
+
+## Kioskmodus op de Pi
+
+Gebruik Raspberry Pi OS **met desktop**. Installeer Chromium en zet de muiscursor uit:
+
+```bash
+sudo apt install chromium-browser unclutter
+```
+
+Maak een autostart-bestand zodat het lijstje na het opstarten meteen verschijnt.
+
+**Raspberry Pi OS Bookworm (Wayland/labwc)** – voeg toe aan `~/.config/labwc/autostart`:
+```bash
+chromium-browser --kiosk --noerrdialogs --disable-infobars --incognito \
+  --check-for-update-interval=31536000 http://localhost:8080 &
+```
+
+**Oudere versies (X11/LXDE)** – voeg toe aan `~/.config/lxsession/LXDE-pi/autostart`:
+```
+@xset s off
+@xset -dpms
+@xset s noblank
+@unclutter -idle 0
+@chromium-browser --kiosk --noerrdialogs --disable-infobars --incognito http://localhost:8080
+```
+
+Zet in `raspi-config` → *System Options* → *Boot / Auto Login* automatisch inloggen op de desktop aan,
+en schakel onder *Display Options* het schermbeveiliging/blanking uit.
+
+## Kant-en-klaar image (optioneel)
+
+Bij elke push naar `main` bouwt GitHub Actions een multi-arch image (amd64, arm64, armv7) naar
+`ghcr.io/<jouw-github-naam>/digitaal-fotolijstje:latest`. Vervang in `docker-compose.yml` dan
+`build: .` door die `image:`-regel, zodat de Pi niet zelf hoeft te bouwen. Omdat de repo privé is,
+moet de Pi eenmalig inloggen: `docker login ghcr.io` (met een GitHub-token met `read:packages`).
+
+## Lokaal testen zonder Docker
+
+```bash
+PHOTO_DIR=~/Pictures python3 app/server.py
+# open http://localhost:8080
+```
