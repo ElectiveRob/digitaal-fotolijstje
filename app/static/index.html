@@ -13,16 +13,25 @@
   .fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
          color: #aaa; font: 2rem sans-serif; text-align: center; padding: 2rem; }
+  .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 110px; height: 110px;
+         border: 0; border-radius: 50%; background: rgba(0,0,0,0.45); color: #fff; font-size: 64px;
+         line-height: 1; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10; }
+  .nav.visible { opacity: 1; pointer-events: auto; }
+  #prev { left: 30px; } #next { right: 30px; }
+  body.controls { cursor: default; }
 </style>
 </head>
 <body>
 <div id="msg">Foto's laden…</div>
 <div class="slide" id="a"><div class="bg"></div><img class="fg" alt=""></div>
 <div class="slide" id="b"><div class="bg"></div><img class="fg" alt=""></div>
+<button class="nav" id="prev" aria-label="Vorige foto">&#8249;</button>
+<button class="nav" id="next" aria-label="Volgende foto">&#8250;</button>
 <script>
 const slides = [document.getElementById("a"), document.getElementById("b")];
 const msg = document.getElementById("msg");
-let photos = [], idx = 0, cur = 0, slideMs = 15000, timer = null;
+const navButtons = [document.getElementById("prev"), document.getElementById("next")];
+let photos = [], pos = -1, cur = 0, slideMs = 15000, timer = null, hideTimer = null, token = 0;
 
 const url = p => "/photo/" + p.split("/").map(encodeURIComponent).join("/");
 
@@ -30,10 +39,10 @@ async function load() {
   try {
     const r = await fetch("/api/photos", { cache: "no-store" });
     const d = await r.json();
-    photos = d.photos; idx = 0; slideMs = d.slideSeconds * 1000;
-    if (!photos.length) { msg.textContent = "Geen foto's gevonden in de fotomap."; return; }
+    photos = d.photos; pos = -1; slideMs = d.slideSeconds * 1000;
+    if (!photos.length) { msg.style.display = "flex"; msg.textContent = "Geen foto's gevonden in de fotomap."; return; }
     msg.style.display = "none";
-    clearTimeout(timer); next();
+    go(1);
     setTimeout(load, d.refreshMinutes * 60000);
   } catch (e) {
     msg.style.display = "flex"; msg.textContent = "Server niet bereikbaar, opnieuw proberen…";
@@ -41,12 +50,15 @@ async function load() {
   }
 }
 
-function next() {
-  const src = url(photos[idx % photos.length]);
-  idx++;
+// Ga 'step' foto's vooruit (1) of achteruit (-1) en start de timer opnieuw
+function go(step) {
+  if (!photos.length) return;
+  clearTimeout(timer);
+  pos = (pos + step + photos.length) % photos.length;
+  const my = ++token, src = url(photos[pos]);
   const img = new Image();
-  img.onload = () => show(src);
-  img.onerror = () => { timer = setTimeout(next, 500); };
+  img.onload = () => { if (my === token) show(src); };
+  img.onerror = () => { if (my === token) timer = setTimeout(() => go(step), 500); };
   img.src = src;
 }
 
@@ -57,8 +69,27 @@ function show(src) {
   nxt.classList.add("show");
   slides[cur].classList.remove("show");
   cur = 1 - cur;
-  timer = setTimeout(next, slideMs);
+  timer = setTimeout(() => go(1), slideMs);
 }
+
+// Klik/tik op het scherm: vorige/volgende-knoppen 5 seconden tonen
+function showControls() {
+  navButtons.forEach(b => b.classList.add("visible"));
+  document.body.classList.add("controls");
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => {
+    navButtons.forEach(b => b.classList.remove("visible"));
+    document.body.classList.remove("controls");
+  }, 5000);
+}
+
+document.addEventListener("click", showControls);
+document.getElementById("prev").addEventListener("click", e => { e.stopPropagation(); go(-1); showControls(); });
+document.getElementById("next").addEventListener("click", e => { e.stopPropagation(); go(1); showControls(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") go(-1);
+  if (e.key === "ArrowRight") go(1);
+});
 
 load();
 </script>
