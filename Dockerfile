@@ -1,8 +1,13 @@
 # Debian-slim i.p.v. Alpine: daarvoor bestaan kant-en-klare wheels voor ARM (Raspberry Pi)
 FROM python:3.14-slim
 WORKDIR /app
+# Beveiligingsupdates van Debian meenemen
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Na installatie pip/setuptools verwijderen: niet nodig om te draaien, en ze bevatten
+# zelf (meegeleverde) pakketten met bekende kwetsbaarheden
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y pip setuptools wheel
 COPY app/ /app/
 # Bestanden leesbaar maken voor de niet-root gebruiker, ongeacht de rechten op de host
 RUN chmod -R a+rX /app && useradd --system --no-create-home fotolijstje \
