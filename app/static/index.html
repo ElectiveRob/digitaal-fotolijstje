@@ -26,14 +26,19 @@
           padding: 10px 20px; border-radius: 12px; background: rgba(0,0,0,0.55); color: #fff;
           font: 22px sans-serif; text-align: center; overflow-wrap: anywhere; z-index: 10;
           opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .title { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+           color: #fff; font: 300 min(22vw, 260px) / 1 sans-serif; letter-spacing: 0.05em;
+           text-align: center; padding: 5vw; overflow-wrap: anywhere; }
+  .slide.is-title .title { display: flex; }
+  .slide.is-title .fg, .slide.is-title .bg { display: none; }
   #name small { display: block; color: #bbb; font-size: 16px; margin-top: 2px; }
   #name.visible { opacity: 1; }
 </style>
 </head>
 <body>
 <div id="msg">Foto's laden…</div>
-<div class="slide" id="a"><div class="bg"></div><img class="fg" alt=""></div>
-<div class="slide" id="b"><div class="bg"></div><img class="fg" alt=""></div>
+<div class="slide" id="a"><div class="bg"></div><img class="fg" alt=""><div class="title"></div></div>
+<div class="slide" id="b"><div class="bg"></div><img class="fg" alt=""><div class="title"></div></div>
 <button class="nav" id="prev" aria-label="Vorige foto">&#8249;</button>
 <button class="nav" id="next" aria-label="Volgende foto">&#8250;</button>
 <div id="name"></div>
@@ -42,7 +47,8 @@ const slides = [document.getElementById("a"), document.getElementById("b")];
 const msg = document.getElementById("msg");
 const nameBox = document.getElementById("name");
 const navButtons = [document.getElementById("prev"), document.getElementById("next"), nameBox];
-let photos = [], pos = -1, cur = 0, slideMs = 15000, timer = null, hideTimer = null, token = 0;
+// De serie: eerst een titelslide met de mapnaam, daarna de foto's. Bij herhaling komt de titel ook terug.
+let items = [], pos = -1, cur = 0, slideMs = 15000, timer = null, hideTimer = null, token = 0;
 
 const url = p => "/photo/" + p.split("/").map(encodeURIComponent).join("/");
 
@@ -50,38 +56,50 @@ async function load() {
   try {
     const r = await fetch("/api/photos", { cache: "no-store" });
     const d = await r.json();
-    photos = d.photos; pos = -1; slideMs = d.slideSeconds * 1000;
+    slideMs = d.slideSeconds * 1000;
     document.documentElement.style.setProperty("--fade", d.transitionSeconds + "s");
     document.body.classList.toggle("blur", !!d.blurBackground);
-    if (!photos.length) { msg.style.display = "flex"; msg.textContent = "Geen foto's gevonden in de fotomap."; return; }
+    setTimeout(load, d.refreshMinutes * 60000);
+    if (!d.photos.length) {
+      items = []; clearTimeout(timer);
+      msg.style.display = "flex"; msg.textContent = "Geen foto's gevonden in de fotomap."; return;
+    }
+    items = [{ title: d.folder }, ...d.photos.map(p => ({ photo: p }))];
+    pos = -1;
     msg.style.display = "none";
     go(1);
-    setTimeout(load, d.refreshMinutes * 60000);
   } catch (e) {
     msg.style.display = "flex"; msg.textContent = "Server niet bereikbaar, opnieuw proberen…";
     setTimeout(load, 10000);
   }
 }
 
-// Ga 'step' foto's vooruit (1) of achteruit (-1) en start de timer opnieuw
+// Ga 'step' slides vooruit (1) of achteruit (-1) en start de timer opnieuw
 function go(step) {
-  if (!photos.length) return;
+  if (!items.length) return;
   clearTimeout(timer);
-  pos = (pos + step + photos.length) % photos.length;
-  const my = ++token, src = url(photos[pos]);
+  pos = (pos + step + items.length) % items.length;
+  const my = ++token, item = items[pos];
+  if (item.title !== undefined) { show(item); setName(item.title); return; }
+  const src = url(item.photo);
   const img = new Image();
   img.src = src;
   // Eerst volledig decoderen, dan pas tonen: voorkomt haperen tijdens de overgang
-  const rel = photos[pos];
   img.decode()
-    .then(() => { if (my === token) { show(src); setName(rel); } })
+    .then(() => { if (my === token) { show(item, src); setName(item.photo); } })
     .catch(() => { if (my === token) timer = setTimeout(() => go(step), 500); });
 }
 
-function show(src) {
+function show(item, src) {
   const nxt = slides[1 - cur];
-  nxt.querySelector(".fg").src = src;
-  if (document.body.classList.contains("blur")) nxt.querySelector(".bg").style.backgroundImage = `url("${src}")`;
+  const isTitle = item.title !== undefined;
+  nxt.classList.toggle("is-title", isTitle);
+  if (isTitle) {
+    nxt.querySelector(".title").textContent = item.title;
+  } else {
+    nxt.querySelector(".fg").src = src;
+    if (document.body.classList.contains("blur")) nxt.querySelector(".bg").style.backgroundImage = `url("${src}")`;
+  }
   nxt.classList.add("show");
   slides[cur].classList.remove("show");
   cur = 1 - cur;

@@ -21,35 +21,47 @@ class PhotoService:
         self.cache = cache
         self.rescan_seconds = rescan_minutes * 60
         self._lock = threading.Lock()
-        self._files: list[str] = []
+        self._albums: dict[str, list[str]] = {}
         self._last_scan = 0.0
 
     # --- ophalen ---------------------------------------------------------
-    def scan(self) -> list[str]:
-        """Doorzoek de fotomap (met submappen) en geef relatieve paden terug."""
-        found = []
+    def scan(self) -> dict[str, list[str]]:
+        """Doorzoek de fotomap en groepeer de foto's per hoofdmap (bijv. per jaar).
+        Foto's die los in de rootmap staan en lege hoofdmappen worden overgeslagen."""
+        albums: dict[str, list[str]] = {}
         for root, dirs, names in os.walk(self.photo_dir, followlinks=False):
             dirs[:] = [d for d in dirs if not d.startswith(SKIP_DIR_PREFIXES)]
+            rel_root = os.path.relpath(root, self.photo_dir)
+            if rel_root == ".":
+                continue  # losse foto's in de rootmap horen bij geen enkele hoofdmap
+            top = Path(rel_root).parts[0]
             for name in names:
                 if not name.startswith(".") and Path(name).suffix.lower() in EXTENSIONS:
-                    found.append(os.path.relpath(os.path.join(root, name), self.photo_dir))
-        return found
+                    albums.setdefault(top, []).append(os.path.join(rel_root, name))
+        return albums
 
-    def all_photos(self) -> list[str]:
-        """Alle foto's, uit het geheugen; opnieuw scannen als de lijst te oud is."""
+    def albums(self) -> dict[str, list[str]]:
+        """Alle hoofdmappen met hun foto's, uit het geheugen; opnieuw scannen als dat te oud is."""
         with self._lock:
-            if not self._files or time.time() - self._last_scan > self.rescan_seconds:
-                self._files = self.scan()
+            if not self._albums or time.time() - self._last_scan > self.rescan_seconds:
+                self._albums = self.scan()
                 self._last_scan = time.time()
-                print(f"{len(self._files)} foto's gevonden in {self.photo_dir}", flush=True)
-            return self._files
+                total = sum(len(v) for v in self._albums.values())
+                print(f"{total} foto's in {len(self._albums)} hoofdmappen gevonden in {self.photo_dir}", flush=True)
+            return self._albums
 
-    def pick_random(self, count: int) -> list[str]:
-        """Kies willekeurig `count` verschillende foto's en zet ze op de achtergrond alvast klaar."""
-        files = self.all_photos()
+    def pick_series(self, count: int) -> tuple[str | None, list[str]]:
+        """Kies een willekeurige hoofdmap (elke map even veel kans) en daaruit willekeurig `count`
+        foto's, inclusief submappen. Heeft de map er minder, dan komen ze allemaal mee.
+        De gekozen foto's worden op de achtergrond alvast klaargezet."""
+        albums = self.albums()
+        if not albums:
+            return None, []
+        folder = random.choice(sorted(albums))
+        files = albums[folder]
         chosen = random.sample(files, min(count, len(files)))
         threading.Thread(target=self.prepare, args=(chosen,), daemon=True).start()
-        return chosen
+        return folder, chosen
 
     # --- tonen -----------------------------------------------------------
     def resolve(self, rel: str) -> Path:

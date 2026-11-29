@@ -22,7 +22,7 @@ photo_service = PhotoService(
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    photo_service.all_photos()  # fotomap direct bij het opstarten doorzoeken
+    photo_service.albums()  # fotomap direct bij het opstarten doorzoeken
     yield
 
 
@@ -39,8 +39,10 @@ async def no_cache_html(request, call_next):
 
 @app.get("/api/photos")
 def photos():
+    folder, chosen = photo_service.pick_series(settings.photo_count)
     return {
-        "photos": photo_service.pick_random(settings.photo_count),
+        "folder": folder,  # naam van de gekozen hoofdmap, voor de titelslide
+        "photos": chosen,
         "slideSeconds": settings.slide_seconds,
         "refreshMinutes": settings.refresh_minutes,
         "transitionSeconds": settings.transition_seconds,

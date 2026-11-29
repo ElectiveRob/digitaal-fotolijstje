@@ -1,25 +1,38 @@
 # Digitaal fotolijstje
 
-Een eenvoudig digitaal fotolijstje voor de Raspberry Pi. Een kleine webapp ([FastAPI](https://fastapi.tiangolo.com/)) in Docker kiest
-**willekeurig 20 foto's** uit een map op je NAS en toont ze als slideshow met een zachte overgang.
+Een eenvoudig digitaal fotolijstje voor de Raspberry Pi. Een kleine webapp ([FastAPI](https://fastapi.tiangolo.com/)) in Docker toont foto's van je NAS als slideshow.
 De Pi laat de pagina zien in een browser in kioskmodus (volledig scherm, geen knoppen).
 
+**Zo wordt er gekozen:** elk uur (`REFRESH_MINUTES`) kiest het lijstje willekeurig één **hoofdmap**, bijvoorbeeld
+een jaartal, waarbij elke hoofdmap even veel kans heeft. Daaruit komen willekeurig `PHOTO_COUNT` foto's (standaard 20),
+inclusief alle submappen zoals maanden. Heeft de map minder foto's, dan worden ze allemaal getoond.
+De serie begint met een **titelslide** met de naam van de hoofdmap. Die komt bij elke herhaling terug.
+
+```
+fotos/            <- deze map koppel je
+  2019/           <- hoofdmap = titel "2019"
+    01/ 02/ ...   <- submappen worden meegenomen
+  2020/
+  Vakantie/       <- elke naam werkt, ook geen jaartal
+```
+
+Foto's die los in de bovenste map staan, en lege hoofdmappen, worden overgeslagen.
+
 - Klik of tik op het scherm om knoppen voor de vorige en volgende foto en de bestandsnaam (met map) te tonen (ze verdwijnen na 5 seconden). Met een toetsenbord werken de pijltjestoetsen ook.
-- Na `REFRESH_MINUTES` (standaard 60) worden er 20 nieuwe willekeurige foto's gekozen.
-- Submappen worden meegenomen; systeemmappen van NAS'en (`@eaDir`, `.@__thumb`, `#recycle`) worden overgeslagen.
+- Systeemmappen van NAS'en (`@eaDir`, `.@__thumb`, `#recycle`) worden overgeslagen.
 - Ondersteund: JPG, PNG, WebP, GIF, BMP en **HEIC/HEIF** (iPhone).
 - Voor een soepele slideshow op de Pi maakt de server van elke foto eenmalig een verkleinde JPEG-kopie
   (rechtop gedraaid, maximaal `MAX_SIZE` pixels) in het `cache`-volume. HEIC wordt zo ook omgezet. De gekozen
-  20 foto's worden alvast op de achtergrond verwerkt. **Je originele foto's worden alleen gelezen, nooit aangepast.**
+  foto's worden alvast op de achtergrond verwerkt. **Je originele foto's worden alleen gelezen, nooit aangepast.**
 - De NAS wordt alleen-lezen gekoppeld: het lijstje kan nooit foto's wijzigen of verwijderen.
 
 ## Instellingen
 
 | Variabele | Standaard | Betekenis |
 |---|---|---|
-| `PHOTO_COUNT` | `20` | Aantal willekeurige foto's per ronde |
+| `PHOTO_COUNT` | `20` | Aantal willekeurige foto's uit de gekozen hoofdmap |
 | `SLIDE_SECONDS` | `15` | Seconden per foto |
-| `REFRESH_MINUTES` | `60` | Na zoveel minuten een nieuwe selectie |
+| `REFRESH_MINUTES` | `60` | Na zoveel minuten een nieuwe hoofdmap en nieuwe foto's |
 | `RESCAN_MINUTES` | `360` | Hoe vaak de fotomap opnieuw wordt doorzocht |
 | `PHOTO_DIR` | `/photos` | Fotomap in de container |
 | `TRANSITION_SECONDS` | `1` | Duur van de overgang in seconden, `0` = direct wisselen |
@@ -104,7 +117,7 @@ Met `docker-compose.local.yml` koppel je een gewone map op je computer in plaats
 Je hebt alleen [Docker Desktop](https://www.docker.com/products/docker-desktop/) nodig.
 
 ```bash
-mkdir fotos                      # zet hier een paar foto's in
+mkdir -p fotos/2024 fotos/2025   # zet in elke submap een paar foto's
 docker compose -f docker-compose.local.yml up --build
 # open http://localhost:8080
 ```
@@ -134,7 +147,7 @@ app/
   main.py                    FastAPI-routes (alleen HTTP)
   config.py                  instellingen uit omgevingsvariabelen
   services/
-    photo_service.py         foto's zoeken, willekeurig kiezen, veilig pad bepalen
+    photo_service.py         foto's per hoofdmap zoeken, serie kiezen, veilig pad bepalen
     image_cache.py           verkleinde/omgezette JPEG-kopieën in de cache (HEIC, EXIF)
   static/index.html          de slideshow in de browser
 tests/                       pytest-tests voor de services

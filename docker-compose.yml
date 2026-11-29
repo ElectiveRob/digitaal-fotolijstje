@@ -8,9 +8,9 @@ services:
     ports:
       - "8080:8080"
     environment:
-      PHOTO_COUNT: 20        # aantal willekeurige foto's per ronde
+      PHOTO_COUNT: 20        # aantal willekeurige foto's uit de gekozen hoofdmap
       SLIDE_SECONDS: 15      # seconden per foto
-      REFRESH_MINUTES: 60    # na zoveel minuten 20 nieuwe foto's kiezen
+      REFRESH_MINUTES: 60    # na zoveel minuten een nieuwe hoofdmap kiezen
       TRANSITION_SECONDS: 1  # 0 = geen overgang (lichtst voor de Pi)
       BLUR_BACKGROUND: "false"  # vage achtergrond, zwaar voor de Pi
       MAX_SIZE: 1920         # stem af op je scherm
