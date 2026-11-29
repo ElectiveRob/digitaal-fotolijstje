@@ -1,6 +1,6 @@
 # Digitaal fotolijstje
 
-Een eenvoudig digitaal fotolijstje voor de Raspberry Pi. Een kleine webapp in Docker kiest
+Een eenvoudig digitaal fotolijstje voor de Raspberry Pi. Een kleine webapp ([FastAPI](https://fastapi.tiangolo.com/)) in Docker kiest
 **willekeurig 20 foto's** uit een map op je NAS en toont ze als slideshow met een zachte overgang.
 De Pi laat de pagina zien in een browser in kioskmodus (volledig scherm, geen knoppen).
 
@@ -110,6 +110,8 @@ Je kunt `LOCAL_PHOTO_DIR=...` ook in `.env` zetten. Stoppen doe je met `Ctrl+C`,
 ## Lokaal testen zonder Docker
 
 ```bash
-PHOTO_DIR=~/Pictures python3 app/server.py
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cd app && PHOTO_DIR=~/Pictures uvicorn main:app --reload --port 8080
 # open http://localhost:8080
 ```
