@@ -46,7 +46,7 @@ jobs:
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 \
             image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 fotolijstje:scan
       - id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
