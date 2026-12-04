@@ -77,19 +77,22 @@ omdat de HEIC-bibliotheek daar niet voor bestaat).
    curl -fsSL https://get.docker.com | sh
    sudo usermod -aG docker $USER   # daarna opnieuw inloggen
    ```
-2. Haal de code op en maak je instellingen:
+2. Haal de code op en maak je instellingen (de Pi bouwt zelf niets, maar heeft wel
+   `docker-compose.yml`, `.env` en `countdowns.yml` nodig):
    ```bash
-   git clone https://github.com/<jouw-github-naam>/digitaal-fotolijstje.git
+   git clone https://github.com/electiverob/digitaal-fotolijstje.git
    cd digitaal-fotolijstje
    cp .env.example .env
    nano .env        # NAS-adres, share en inloggegevens invullen
    ```
 3. Kies in `docker-compose.yml` het volume voor **SMB/CIFS** (standaard) of **NFS** (zie hieronder).
-4. Start:
+4. Start (haalt het kant-en-klare image op, zie hieronder):
    ```bash
-   docker compose up -d --build
+   docker compose up -d
    ```
 5. Controleer op een andere computer: `http://<ip-van-de-pi>:8080`
+6. Laat de Pi bij elke start het nieuwste image ophalen, zie
+   [Automatisch bijwerken bij het opstarten](#automatisch-bijwerken-bij-het-opstarten).
 
 ### SMB/CIFS (Synology, QNAP, Windows)
 
@@ -131,12 +134,41 @@ chromium-browser --kiosk --noerrdialogs --disable-infobars --incognito \
 Zet in `raspi-config` → *System Options* → *Boot / Auto Login* automatisch inloggen op de desktop aan,
 en schakel onder *Display Options* het schermbeveiliging/blanking uit.
 
-## Kant-en-klaar image (optioneel)
+## Kant-en-klaar image en automatisch bijwerken
 
-Bij elke push naar `main` bouwt GitHub Actions een multi-arch image (amd64 en arm64) naar
-`ghcr.io/<jouw-github-naam>/digitaal-fotolijstje:latest`. Vervang in `docker-compose.yml` dan
-`build: .` door die `image:`-regel, zodat de Pi niet zelf hoeft te bouwen. Omdat de repo privé is,
-moet de Pi eenmalig inloggen: `docker login ghcr.io` (met een GitHub-token met `read:packages`).
+Bij elke push naar `main` bouwt GitHub Actions een multi-arch image (amd64 en arm64) en zet het in
+`ghcr.io/electiverob/digitaal-fotolijstje:latest`. `docker-compose.yml` gebruikt dat image, dus de Pi
+hoeft niet zelf te bouwen. Het image is openbaar, inloggen bij `ghcr.io` is niet nodig.
+
+In `docker-compose.yml` staat `pull_policy: always`. Zonder die regel haalt `docker compose up` geen
+nieuwer image op zolang er al een lokaal staat. Met de regel kijkt elke `docker compose up -d` of er een
+nieuwe versie is en maakt de container dan opnieuw aan.
+
+### Automatisch bijwerken bij het opstarten
+
+`restart: unless-stopped` alleen is niet genoeg: Docker start na een reboot dan gewoon de **oude**
+container, zonder naar een nieuw image te kijken. Daarom staat er een systemd-unit in
+[`deploy/fotolijstje.service`](deploy/fotolijstje.service) die bij elke start `docker compose pull` en
+`docker compose up -d` draait. Lukt het ophalen niet (bijv. geen internet), dan start het lijstje gewoon
+met het image dat er al is.
+
+Controleer in het bestand `User=` en `WorkingDirectory=` (standaard gebruiker `pi` en
+`/home/pi/digitaal-fotolijstje`) en installeer het:
+
+```bash
+sudo cp deploy/fotolijstje.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now fotolijstje.service
+```
+
+Handig:
+
+- Status bekijken: `systemctl status fotolijstje` en `docker compose logs -f`
+- Nu meteen bijwerken zonder reboot: `sudo systemctl restart fotolijstje` (of `docker compose up -d`)
+- Oude images opruimen: `docker image prune -f`
+
+Een wijziging in `docker-compose.yml`, `.env` of `countdowns.yml` op GitHub komt niet vanzelf op de Pi;
+haal die op met `git pull`.
 
 ## Lokaal testen met Docker (bijv. op je Mac)
 

@@ -1,0 +1,23 @@
+# systemd-unit: haalt bij het opstarten van de Pi het nieuwste image op en maakt de container opnieuw aan.
+# Installeren: zie README, "Automatisch bijwerken bij het opstarten".
+# Pas User en WorkingDirectory aan als je gebruikersnaam of map anders is.
+[Unit]
+Description=Digitaal fotolijstje (docker compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=pi
+WorkingDirectory=/home/pi/digitaal-fotolijstje
+# Nieuwste image ophalen. Het '-' zorgt dat het lijstje ook zonder internet start (met het image dat er al is).
+ExecStartPre=-/usr/bin/docker compose pull
+# Container opnieuw aanmaken als het image nieuwer is; '--pull never' omdat er hierboven al is opgehaald.
+ExecStart=/usr/bin/docker compose up -d --pull never --remove-orphans
+ExecStop=/usr/bin/docker compose stop
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target
