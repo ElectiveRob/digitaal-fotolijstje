@@ -11,7 +11,7 @@ services:
     environment:
       PHOTO_COUNT: 20        # aantal willekeurige foto's uit de gekozen hoofdmap
       SLIDE_SECONDS: 15      # seconden per foto
-      REFRESH_MINUTES: 60    # na zoveel minuten een nieuwe hoofdmap kiezen
+      MINUTES_PER_PHOTO: 3   # serie blijft aantal foto's × 3 min staan (20 foto's = 1 uur), dan nieuwe hoofdmap
       TRANSITION_SECONDS: 1  # 0 = geen overgang (lichtst voor de Pi)
       BLUR_BACKGROUND: "false"  # vage achtergrond, zwaar voor de Pi
       MAX_SIZE: 1920         # stem af op je scherm

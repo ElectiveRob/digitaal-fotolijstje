@@ -12,7 +12,7 @@ COPY app/ /app/
 # Bestanden leesbaar maken voor de niet-root gebruiker, ongeacht de rechten op de host
 RUN chmod -R a+rX /app && useradd --system --no-create-home fotolijstje \
     && mkdir /cache && chown fotolijstje /cache
-ENV PHOTO_DIR=/photos CACHE_DIR=/cache PHOTO_COUNT=20 SLIDE_SECONDS=15 REFRESH_MINUTES=60 PORT=8080 \
+ENV PHOTO_DIR=/photos CACHE_DIR=/cache PHOTO_COUNT=20 SLIDE_SECONDS=15 MINUTES_PER_PHOTO=3 PORT=8080 \
     PYTHONUNBUFFERED=1
 USER fotolijstje
 VOLUME /cache

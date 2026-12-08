@@ -14,7 +14,8 @@ class Settings:
     cache_dir: Path = field(default_factory=lambda: Path(os.environ.get("CACHE_DIR", "/cache")).resolve())
     photo_count: int = field(default_factory=lambda: int(os.environ.get("PHOTO_COUNT", "20")))
     slide_seconds: int = field(default_factory=lambda: int(os.environ.get("SLIDE_SECONDS", "15")))
-    refresh_minutes: int = field(default_factory=lambda: int(os.environ.get("REFRESH_MINUTES", "60")))
+    # Een serie blijft (aantal foto's × MINUTES_PER_PHOTO) minuten staan: 20 foto's = 1 uur, 5 foto's = 15 minuten.
+    minutes_per_photo: float = field(default_factory=lambda: float(os.environ.get("MINUTES_PER_PHOTO", "3")))
     rescan_minutes: int = field(default_factory=lambda: int(os.environ.get("RESCAN_MINUTES", "360")))
     max_size: int = field(default_factory=lambda: int(os.environ.get("MAX_SIZE", "1920")))
     transition_seconds: float = field(default_factory=lambda: float(os.environ.get("TRANSITION_SECONDS", "1")))

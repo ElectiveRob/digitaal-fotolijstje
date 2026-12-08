@@ -1,6 +1,6 @@
 # Aftelklokken voor het fotolijstje.
 # Per aftelklok een titel en een datum (JJJJ-MM-DD). Datums in het verleden worden niet meer getoond.
-# Wijzigingen worden bij de volgende ronde (REFRESH_MINUTES) vanzelf opgepikt, herstarten is niet nodig.
+# Wijzigingen worden bij de volgende ronde (nieuwe serie) vanzelf opgepikt, herstarten is niet nodig.
 
 - title: Disneyland
   date: 2027-04-18

@@ -10,7 +10,7 @@ services:
     environment:
       PHOTO_COUNT: 20
       SLIDE_SECONDS: 5       # sneller wisselen tijdens het testen
-      REFRESH_MINUTES: 60
+      MINUTES_PER_PHOTO: 3
       TRANSITION_SECONDS: 1  # 0 = geen overgang (lichtst voor de Pi)
       BLUR_BACKGROUND: "false"  # vage achtergrond, zwaar voor de Pi
       MAX_SIZE: 1920         # stem af op je scherm
