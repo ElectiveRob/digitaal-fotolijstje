@@ -5,10 +5,12 @@
 Een eenvoudig digitaal fotolijstje voor de Raspberry Pi. Een kleine webapp ([FastAPI](https://fastapi.tiangolo.com/)) in Docker toont foto's van je NAS als slideshow.
 De Pi laat de pagina zien in een browser in kioskmodus (volledig scherm, geen knoppen).
 
-**Zo wordt er gekozen:** elk uur (`REFRESH_MINUTES`) kiest het lijstje willekeurig één **hoofdmap**, bijvoorbeeld
+**Zo wordt er gekozen:** steeds kiest het lijstje willekeurig één **hoofdmap**, bijvoorbeeld
 een jaartal, waarbij elke hoofdmap even veel kans heeft. Daaruit komen willekeurig `PHOTO_COUNT` foto's (standaard 20),
 inclusief alle submappen zoals maanden. Heeft de map minder foto's, dan worden ze allemaal getoond.
 De serie begint met een **titelslide** met de naam van de hoofdmap. Die komt bij elke herhaling terug.
+Een serie blijft **3 minuten per foto** staan (`MINUTES_PER_PHOTO`): 20 foto's = 1 uur, een korte serie van 5 foto's = 15 minuten.
+Daarna komt er een nieuwe hoofdmap met nieuwe foto's.
 
 ```
 fotos/            <- deze map koppel je
@@ -37,7 +39,7 @@ Foto's die los in de bovenste map staan, en lege hoofdmappen, worden overgeslage
 |---|---|---|
 | `PHOTO_COUNT` | `20` | Aantal willekeurige foto's uit de gekozen hoofdmap |
 | `SLIDE_SECONDS` | `15` | Seconden per foto |
-| `REFRESH_MINUTES` | `60` | Na zoveel minuten een nieuwe hoofdmap en nieuwe foto's |
+| `MINUTES_PER_PHOTO` | `3` | Een serie blijft aantal foto's × zoveel minuten staan, daarna een nieuwe hoofdmap en nieuwe foto's |
 | `RESCAN_MINUTES` | `360` | Hoe vaak de fotomap opnieuw wordt doorzocht |
 | `PHOTO_DIR` | `/photos` | Fotomap in de container |
 | `TRANSITION_SECONDS` | `1` | Duur van de overgang in seconden, `0` = direct wisselen |
@@ -61,10 +63,10 @@ Zet je aftelklokken in `countdowns.yml`, naast `docker-compose.yml`:
 - Na elke `COUNTDOWN_EVERY` foto's (standaard 5) komt er een aftelklok, steeds de volgende uit de lijst.
   Heeft de gekozen map minder foto's, dan komt er één aftelklok aan het eind van de serie.
 - De slide toont de titel en het aantal dagen ("nog 12 dagen"). Op de dag zelf staat er "Vandaag!".
-- Elke aftelklok krijgt een eigen kleurverloop. Die kleur blijft het hele uur hetzelfde en wisselt bij de volgende ronde.
+- Elke aftelklok krijgt een eigen kleurverloop. Die kleur blijft de hele serie hetzelfde en wisselt bij de volgende ronde.
   Alle kleuren zijn donker genoeg voor goed leesbare witte tekst.
 - Datums in het verleden worden niet meer getoond.
-- Je kunt het bestand aanpassen terwijl het lijstje draait. Bij de volgende ronde (`REFRESH_MINUTES`) wordt het opgepikt.
+- Je kunt het bestand aanpassen terwijl het lijstje draait. Bij de volgende serie wordt het opgepikt.
 - Geen `countdowns.yml`, of een lege lijst, betekent gewoon geen aftelklokken.
 
 ## Installatie op de Raspberry Pi

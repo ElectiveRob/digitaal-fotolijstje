@@ -31,7 +31,7 @@ let items = [], pos = -1, cur = 0, slideMs = 15000, timer = null, hideTimer = nu
 const url = p => "/photo/" + p.split("/").map(encodeURIComponent).join("/");
 
 // Nieuwe serie ophalen. Met exclude (knop "nieuwe set") wordt zo mogelijk een andere hoofdmap gekozen.
-// Elke keer laden start de uurtimer opnieuw.
+// Elke keer laden start de seriestimer opnieuw (aantal foto's × MINUTES_PER_PHOTO).
 async function load(exclude) {
   if (loading) return;
   loading = true;

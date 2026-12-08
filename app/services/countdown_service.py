@@ -47,7 +47,7 @@ class CountdownService:
         return [{"title": c["title"], "date": c["date"].isoformat()} for c in items]
 
     def new_round(self, today: dt.date | None = None) -> list[dict]:
-        """Aftellers voor een nieuwe ronde (elk uur of via de knop "nieuwe set"), elk met een eigen
+        """Aftellers voor een nieuwe ronde (na elke serie of via de knop "nieuwe set"), elk met een eigen
         gradient. De kleuren blijven de hele ronde gelijk en wisselen bij de volgende ronde."""
         items = self.upcoming(today)
         with self._lock:

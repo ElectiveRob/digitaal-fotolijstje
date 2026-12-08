@@ -16,7 +16,7 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 - Uit die map komen willekeurig `PHOTO_COUNT` (standaard 20) unieke foto's. Minder beschikbaar: allemaal tonen.
 - **Losse foto's in de rootmap** en **lege hoofdmappen** worden overgeslagen.
 - NAS-systeemmappen worden overgeslagen: namen die beginnen met `.`, `@` of `#` (`@eaDir`, `.@__thumb`, `#recycle`).
-- Elke `REFRESH_MINUTES` (standaard 60) een nieuwe ronde. De bestandslijst wordt elke `RESCAN_MINUTES` (standaard 360) opnieuw gescand.
+- Een serie blijft **aantal foto's × `MINUTES_PER_PHOTO`** (standaard 3) minuten staan, daarna een nieuwe ronde: 20 foto's = 1 uur, 5 foto's = 15 minuten (minimaal 1 minuut). De server rekent dit uit en stuurt het mee als `refreshMinutes`. `REFRESH_MINUTES` bestaat niet meer en wordt genegeerd. De bestandslijst wordt elke `RESCAN_MINUTES` (standaard 360) opnieuw gescand.
 - Ondersteunde formaten: JPG, JPEG, PNG, WebP, GIF, BMP, HEIC, HEIF.
 
 ## Afbeeldingsverwerking (originelen worden nooit aangepast)
@@ -37,7 +37,7 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 ## Controls (klik/tik op het scherm)
 - Verschijnen bij klik/tik en verdwijnen na **5 seconden** zonder interactie.
 - **Vorige/volgende**-knoppen links en rechts (bladert door alle slides, ook titel en aftellers; timer start opnieuw).
-- **Nieuwe set**-knop (ververs-icoon ↻) in het midden: laadt direct een nieuwe serie uit een **andere hoofdmap** (als die er is), begint bij de titelslide en zet de uurtimer opnieuw.
+- **Nieuwe set**-knop (ververs-icoon ↻) in het midden: laadt direct een nieuwe serie uit een **andere hoofdmap** (als die er is), begint bij de titelslide en zet de seriestimer opnieuw.
 - **Bestandsnaam** onderin het midden, met de map eronder. Bij titel/aftelklok: de titel.
 - **Voortgangsbalk** helemaal onderin: leeg bij de eerste slide, vol bij de laatste; springt per slide, geen animatie of klikfunctie.
 - Toetsenbord: ← vorige, → volgende, N nieuwe set.
@@ -50,7 +50,7 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 - Na elke `COUNTDOWN_EVERY` foto's (standaard 5, `0` = uit) één afteller; ze rouleren, ook over series heen.
 - Heeft een serie minder foto's dan `COUNTDOWN_EVERY`, dan komt er toch één afteller aan het eind van de serie.
 - **Kleuren:** een vast palet van 8 donkere gradients (`app/services/colors.py`), niet instelbaar in de YAML.
-  - Elke nieuwe ronde (uur of knop "nieuwe set") krijgt elke afteller (herkend aan zijn titel) een kleur; binnen de ronde blijft die gelijk.
+  - Elke nieuwe ronde (nieuwe serie of knop "nieuwe set") krijgt elke afteller (herkend aan zijn titel) een kleur; binnen de ronde blijft die gelijk.
   - Liefst elke afteller een eigen kleur; bij meer aftellers dan kleuren hergebruik, maar aftellers die na elkaar komen (ook laatste en eerste) nooit dezelfde kleur.
   - Elke ronde opnieuw gehusseld, waar mogelijk een andere kleur dan de vorige ronde.
   - Leesbaarheid: elke kleurstop heeft minstens 4.5:1 contrast met wit (WCAG AA); te lichte kleuren worden automatisch donkerder gemaakt.
@@ -66,7 +66,7 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 | `GET /health` | `{"ok": true}` voor de Docker-healthcheck |
 
 ## Instellingen (omgevingsvariabelen)
-`PHOTO_DIR`, `CACHE_DIR`, `PHOTO_COUNT`, `SLIDE_SECONDS`, `REFRESH_MINUTES`, `RESCAN_MINUTES`, `MAX_SIZE`,
+`PHOTO_DIR`, `CACHE_DIR`, `PHOTO_COUNT`, `SLIDE_SECONDS`, `MINUTES_PER_PHOTO`, `RESCAN_MINUTES`, `MAX_SIZE`,
 `TRANSITION_SECONDS`, `BLUR_BACKGROUND`, `COUNTDOWNS_FILE`, `COUNTDOWN_EVERY`, `PORT`. Zie `app/config.py` en de README.
 
 ## Code-opbouw

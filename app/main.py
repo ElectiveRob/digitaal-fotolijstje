@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from config import Settings
 from services import CountdownService, ImageCache, PhotoService
-from services.photo_service import PhotoNotFound
+from services.photo_service import PhotoNotFound, series_minutes
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -46,7 +46,7 @@ def photos(exclude: str | None = None):
         "folder": folder,  # naam van de gekozen hoofdmap, voor de titelslide
         "photos": chosen,
         "slideSeconds": settings.slide_seconds,
-        "refreshMinutes": settings.refresh_minutes,
+        "refreshMinutes": series_minutes(len(chosen), settings.minutes_per_photo),  # daarna een nieuwe serie
         "transitionSeconds": settings.transition_seconds,
         "blurBackground": settings.blur_background,
         "countdowns": countdown_service.new_round(),  # met kleuren voor deze ronde

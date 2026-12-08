@@ -15,6 +15,13 @@ class PhotoNotFound(Exception):
     pass
 
 
+def series_minutes(photo_count: int, minutes_per_photo: float) -> float:
+    """Hoe lang een serie blijft staan voor er een nieuwe komt: aantal foto's × minuten per foto.
+    Een korte serie (bijv. 5 foto's) staat zo korter in beeld dan een volle serie van 20.
+    Minimaal 1 minuut, zodat een lege map of een instelling van 0 geen eindeloze herlaadlus geeft."""
+    return max(1.0, photo_count * minutes_per_photo)
+
+
 class PhotoService:
     def __init__(self, photo_dir: Path, cache: ImageCache, rescan_minutes: int = 360):
         self.photo_dir = photo_dir.resolve()

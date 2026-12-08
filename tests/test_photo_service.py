@@ -74,3 +74,11 @@ def test_exclude_with_only_one_folder_still_returns_it(tmp_path):
     Image.new("RGB", (10, 10)).save(photos / "a.jpg")
     svc = PhotoService(tmp_path / "photos", ImageCache(tmp_path / "cache", 1920))
     assert svc.pick_series(5, exclude="2019") == ("2019", ["2019/a.jpg"])
+
+
+def test_serie_duurt_minuten_per_foto():
+    from services.photo_service import series_minutes
+    assert series_minutes(20, 3) == 60  # volle serie: 1 uur
+    assert series_minutes(5, 3) == 15   # korte serie: korter in beeld
+    assert series_minutes(0, 3) == 1    # lege map: geen herlaadlus
+    assert series_minutes(5, 0) == 1
