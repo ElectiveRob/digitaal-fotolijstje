@@ -1,8 +1,9 @@
 services:
   fotolijstje:
-    build: .
-    # Of gebruik het kant-en-klare image uit GitHub Container Registry:
-    # image: ghcr.io/<jouw-github-naam>/digitaal-fotolijstje:latest
+    # Kant-en-klaar image uit GitHub Container Registry (amd64 + arm64), gebouwd door GitHub Actions.
+    image: ghcr.io/electiverob/digitaal-fotolijstje:latest
+    # Bij elke 'docker compose up' kijken of er een nieuwer image is (anders blijft het oude staan).
+    pull_policy: always
     container_name: fotolijstje
     restart: unless-stopped
     ports:
