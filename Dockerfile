@@ -1,5 +1,5 @@
 # Debian-slim i.p.v. Alpine: daarvoor bestaan kant-en-klare wheels voor ARM (Raspberry Pi)
-FROM python:3.14-slim
+FROM python:3.15-slim
 WORKDIR /app
 # Beveiligingsupdates van Debian meenemen
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
