@@ -73,13 +73,13 @@ function buildSeries(d) {
   const every = d.countdownEvery > 0 ? d.countdownEvery : 0;
   const list = [{ title: d.folder }];
   // Elke serie begint bij de eerstvolgende datum (de lijst is al op datum gesorteerd)
-  let cdNext = 0, added = 0;
+  let cdNext = 0;
   d.photos.forEach((p, i) => {
     list.push({ photo: p });
-    if (cds.length && every && (i + 1) % every === 0) { list.push({ countdown: cds[cdNext++ % cds.length] }); added++; }
+    if (cds.length && every && (i + 1) % every === 0) list.push({ countdown: cds[cdNext++ % cds.length] });
   });
   // Kleine serie (minder foto's dan COUNTDOWN_EVERY): toch één aftelklok aan het eind
-  if (cds.length && every && !added) list.push({ countdown: cds[cdNext++ % cds.length] });
+  if (cds.length && every && !cdNext) list.push({ countdown: cds[0] });
   return list;
 }
 
