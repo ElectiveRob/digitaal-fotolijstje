@@ -79,7 +79,7 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 - `tests/`: pytest-tests voor de services (`pip install -r requirements-dev.txt && pytest -q tests`).
 
 ## Deployment
-- `Dockerfile`: `python:3.14-slim` met Debian-beveiligingsupdates; pip/setuptools worden na installatie verwijderd; draait als niet-root gebruiker, uvicorn op poort 8080, healthcheck.
+- `Dockerfile`: `python:3.15-slim` met Debian-beveiligingsupdates; pip/setuptools worden na installatie verwijderd; draait als niet-root gebruiker, uvicorn op poort 8080, healthcheck.
 - `docker-compose.yml`: Pi met NAS-volume (SMB standaard, NFS als alternatief), gegevens in `.env`. Gebruikt het image `ghcr.io/electiverob/digitaal-fotolijstje:latest` (geen `build:`) met `pull_policy: always`, zodat `docker compose up` steeds het nieuwste image ophaalt.
 - `deploy/fotolijstje.service`: systemd-unit die bij het opstarten van de Pi `docker compose pull` (fout mag, dan het bestaande image) en `docker compose up -d` draait, zodat de container met een nieuw image opnieuw wordt aangemaakt. Geen Watchtower.
 - `docker-compose.local.yml`: lokaal testen met een gewone map (`LOCAL_PHOTO_DIR`, standaard `./fotos`).
