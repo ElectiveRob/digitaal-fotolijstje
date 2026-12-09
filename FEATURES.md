@@ -47,7 +47,7 @@ Overzicht van alles wat de app doet, als context voor ontwikkelaars en AI-agents
 - Per item `title` en `date` (`JJJJ-MM-DD`). Een lijst, of onder de sleutel `countdowns:`.
 - Slide: titel, groot het **aantal dagen** en "nog N dagen" / "nog 1 dag"; op de dag zelf **"Vandaag!"**. Achtergrond: gradient, **per afteller een eigen kleur** (zie hieronder).
 - **Datums in het verleden worden niet getoond** (gefilterd op de server én in de browser, op de lokale datum van de Pi).
-- Na elke `COUNTDOWN_EVERY` foto's (standaard 5, `0` = uit) één afteller; ze rouleren, ook over series heen.
+- Na elke `COUNTDOWN_EVERY` foto's (standaard 5, `0` = uit) één afteller; ze rouleren binnen de serie, en elke serie begint bij de eerstvolgende datum.
 - Heeft een serie minder foto's dan `COUNTDOWN_EVERY`, dan komt er toch één afteller aan het eind van de serie.
 - **Kleuren:** een vast palet van 8 donkere gradients (`app/services/colors.py`), niet instelbaar in de YAML.
   - Elke nieuwe ronde (nieuwe serie of knop "nieuwe set") krijgt elke afteller (herkend aan zijn titel) een kleur; binnen de ronde blijft die gelijk.

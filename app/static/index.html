@@ -24,7 +24,6 @@ const reshuffleBtn = document.getElementById("reshuffle");
 const navButtons = [document.getElementById("prev"), document.getElementById("next"), nameBox, progress, reshuffleBtn];
 // De serie: eerst een titelslide met de mapnaam, daarna de foto's, met na elke N foto's een aftelklok.
 // Bij herhaling komt alles terug.
-let cdNext = 0; // welke aftelklok de volgende is (rouleert, ook over series heen)
 let currentFolder = null, refreshTimer = null, loading = false;
 let items = [], pos = -1, cur = 0, slideMs = 15000, timer = null, hideTimer = null, token = 0;
 
@@ -73,7 +72,8 @@ function buildSeries(d) {
   const cds = (d.countdowns || []).filter(c => daysUntil(c.date) >= 0);
   const every = d.countdownEvery > 0 ? d.countdownEvery : 0;
   const list = [{ title: d.folder }];
-  let added = 0;
+  // Elke serie begint bij de eerstvolgende datum (de lijst is al op datum gesorteerd)
+  let cdNext = 0, added = 0;
   d.photos.forEach((p, i) => {
     list.push({ photo: p });
     if (cds.length && every && (i + 1) % every === 0) { list.push({ countdown: cds[cdNext++ % cds.length] }); added++; }
